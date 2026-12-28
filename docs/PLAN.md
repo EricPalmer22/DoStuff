@@ -109,3 +109,23 @@ Keeping the domain logic pure is the main maintainability choice. Recurrence and
 - `npx jest`: unit tests on the recurrence edge cases (month ends, `afterCompletion` vs fixed, day-boundary rollover), streak/freeze logic and scoring.
 - `npx expo start` → open in **Expo Go on Android**. Manually create a daily, a weekly and an `afterCompletion` task, complete and skip them, and use a debug "advance day" setting to check rollover, streak and freeze behavior.
 - Later: an `eas build --profile preview` APK sideloaded onto the phone.
+
+## Status (2026-12-28)
+
+| Phase                                        | Status                                                                           |
+| -------------------------------------------- | -------------------------------------------------------------------------------- |
+| 0. Scaffold                                  | ✅ Done                                                                          |
+| 1. Task core                                 | ✅ Done                                                                          |
+| 2. Scoring & streaks                         | ✅ Done                                                                          |
+| 3. Game (companion, home, gifts, collection) | ✅ Done, see [GAME.md](GAME.md)                                                  |
+| 4. Notifications + backup/export             | ✅ Built. Notifications still to confirm on a real phone                         |
+| 5. Polish                                    | ✅ Stats, celebrations, vibration, onboarding, widget. Graphics pass still to do |
+
+Added beyond the original plan: task templates, "times a week" tasks with a weekly bonus, the Self care category (renamed from Exercise), and an EAS development build.
+
+### Still to do
+
+- **Test on a phone:** drag-and-drop, notifications arriving, the widget, backup export and restore, vibrations.
+- **Graphics pass** (after a week of real use): real art, and free placement vs. a tile grid for the room.
+- **Category management:** add, rename and set required/optional. Unlocks currently match categories by name, so they'll need a sturdier link first.
+- **Smaller follow-ups:** a "Weekly target hit! 🎯" celebration, and mapping "Exercise" to "Self care" when restoring old backups.
