@@ -1,6 +1,7 @@
 import { Link, Stack } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { CompanionCard } from '@/components/companion-card';
 import { HeaderButton } from '@/components/header-button';
 import { ProgressHeader } from '@/components/progress-header';
 import { TaskRow } from '@/components/task-row';
@@ -51,6 +52,7 @@ export default function TodayScreen() {
         }}
       />
 
+      <CompanionCard />
       <ProgressHeader />
       {nothingDue && <Text style={styles.empty}>Nothing due today.</Text>}
       {renderSection('Overdue', groups.overdue)}

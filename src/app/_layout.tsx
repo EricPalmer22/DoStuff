@@ -26,6 +26,7 @@ export default function RootLayout() {
         <Stack.Screen name="tasks/index" options={{ title: 'All tasks' }} />
         <Stack.Screen name="tasks/new" options={{ title: 'New task' }} />
         <Stack.Screen name="tasks/[id]" options={{ title: 'Edit task' }} />
+        <Stack.Screen name="hatch" options={{ title: 'Hatch', presentation: 'modal' }} />
       </Stack>
     </TodayProvider>
   );

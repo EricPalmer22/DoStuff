@@ -1,6 +1,7 @@
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 import type { CategoryKind, DayKey, Effort, Recurrence, TaskEventType } from '@/domain/types';
+import type { SpeciesId } from '@/game/companion';
 
 export const categories = sqliteTable('categories', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -35,6 +36,14 @@ export const taskEvents = sqliteTable('task_events', {
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()
     .$defaultFn(() => new Date()),
+});
+
+/** Holds at most one row: the user's companion. */
+export const companions = sqliteTable('companions', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  species: text('species').$type<SpeciesId>().notNull(),
+  name: text('name').notNull(),
+  hatchedDay: text('hatched_day').$type<DayKey>().notNull(),
 });
 
 export type Category = typeof categories.$inferSelect;
