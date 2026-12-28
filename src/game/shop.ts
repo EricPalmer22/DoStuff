@@ -1,4 +1,4 @@
-import { SHOP_WEEKLY_PERMANENT, SHOP_WEEKLY_TEMPORARY } from '@/config/balance';
+import { SHOP_PRICE_SWING, SHOP_WEEKLY_PERMANENT, SHOP_WEEKLY_TEMPORARY } from '@/config/balance';
 import { addDays, addInterval, daysBetween, weekStart } from '@/domain/day';
 import type { DayKey } from '@/domain/types';
 
@@ -69,6 +69,12 @@ export function giftPool(today: DayKey, completedByCategory: Map<string, number>
       (item.month === undefined || item.month === month) &&
       isUnlocked(item, completedByCategory),
   );
+}
+
+/** Today's price for an item: its base price moved by up to SHOP_PRICE_SWING, the same all day. */
+export function priceOn(itemId: string, basePrice: number, day: DayKey): number {
+  const swing = (seededRandom(`${day}:${itemId}`)() * 2 - 1) * SHOP_PRICE_SWING;
+  return Math.round(basePrice * (1 + swing));
 }
 
 /** A shuffle seeded by text, so the same seed always picks the same items. */

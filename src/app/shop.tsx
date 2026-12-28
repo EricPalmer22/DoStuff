@@ -25,6 +25,7 @@ import {
   daysUntilRestock,
   monthName,
   monthOf,
+  priceOn,
   seasonalItems,
   weeklyStock,
 } from '@/game/shop';
@@ -110,9 +111,10 @@ function StyleCard({ option, index }: StyleCardProps) {
   const look = useRoomLook();
   const owned = option.price === 0 || items.some((item) => item.itemId === option.id);
   const inUse = look[option.part] === option.id;
+  const price = priceOn(option.id, option.price, today);
 
   function buy() {
-    buyItem(option.id, option.price, today);
+    buyItem(option.id, price, today);
     applyRoomStyle(option);
   }
 
@@ -141,10 +143,10 @@ function StyleCard({ option, index }: StyleCardProps) {
         />
       ) : (
         <Button
-          label={`🪙 ${option.price}`}
+          label={`🪙 ${price}`}
           variant="gold"
           onPress={buy}
-          disabled={coins < option.price}
+          disabled={coins < price}
           style={styles.buy}
         />
       )}
@@ -162,7 +164,7 @@ function ShopCard({ item, index }: ShopCardProps) {
   const coins = useCoins();
   const items = useInventory();
   const completedByCategory = useCompletedByCategory();
-  const price = item.price ?? 0;
+  const price = priceOn(item.id, item.price ?? 0, today);
   const owned = items.filter(
     (owned) => owned.itemId === item.id && !isExpired(item, owned.acquiredDay, today),
   );

@@ -4,6 +4,7 @@ import {
   daysUntilRestock,
   giftPool,
   monthOf,
+  priceOn,
   seasonalItems,
   weeklyStock,
 } from './shop';
@@ -53,4 +54,20 @@ test('countdowns to the next restock and the end of the season', () => {
   expect(daysUntilRestock('2027-01-03')).toBe(1);
   expect(daysLeftInSeason('2026-12-28')).toBe(4);
   expect(daysLeftInSeason('2027-02-01')).toBe(28);
+});
+
+test('prices stay within 10% of the base, hold all day and change between days', () => {
+  const days = Array.from(
+    { length: 60 },
+    (_, i) =>
+      `2026-${String(1 + Math.floor(i / 28)).padStart(2, '0')}-${String(1 + (i % 28)).padStart(2, '0')}`,
+  );
+  const prices = days.map((day) => priceOn('couch', 200, day));
+  for (const price of prices) {
+    expect(price).toBeGreaterThanOrEqual(180);
+    expect(price).toBeLessThanOrEqual(220);
+  }
+  expect(new Set(prices).size).toBeGreaterThan(10);
+  expect(priceOn('couch', 200, '2026-12-28')).toBe(priceOn('couch', 200, '2026-12-28'));
+  expect(priceOn('plant', 0, '2026-12-28')).toBe(0);
 });

@@ -37,3 +37,6 @@ export const WEEKLY_TARGET_BONUS_MULTIPLIER = 3;
 /** How many permanent and temporary items the shop stocks each week. */
 export const SHOP_WEEKLY_PERMANENT = 4;
 export const SHOP_WEEKLY_TEMPORARY = 3;
+
+/** Shop prices move up or down by at most this fraction, changing each day. */
+export const SHOP_PRICE_SWING = 0.1;
