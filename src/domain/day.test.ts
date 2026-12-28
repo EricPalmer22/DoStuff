@@ -1,4 +1,4 @@
-import { addInterval, toDayKey, weekdayOf } from './day';
+import { addInterval, toDayKey, weekdayOf, weekStart } from './day';
 
 describe('toDayKey', () => {
   test('counts times before the rollover hour as the previous day', () => {
@@ -21,4 +21,10 @@ describe('addInterval', () => {
 
 test('weekdayOf', () => {
   expect(weekdayOf('2026-12-28')).toBe(1);
+});
+
+test('weekStart is the Monday of that week', () => {
+  expect(weekStart('2026-12-28')).toBe('2026-12-28');
+  expect(weekStart('2027-01-03')).toBe('2026-12-28');
+  expect(weekStart('2027-01-04')).toBe('2027-01-04');
 });

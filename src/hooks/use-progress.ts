@@ -12,7 +12,12 @@ export function useProgress() {
   const today = useToday();
   const { data: events, updatedAt } = useLiveQuery(
     db
-      .select({ type: taskEvents.type, day: taskEvents.day, effort: taskEvents.effort })
+      .select({
+        type: taskEvents.type,
+        day: taskEvents.day,
+        effort: taskEvents.effort,
+        targetReached: taskEvents.targetReached,
+      })
       .from(taskEvents),
   );
 

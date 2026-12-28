@@ -27,6 +27,7 @@ const RECURRENCE_TYPES: { type: Recurrence['type']; label: string }[] = [
   { type: 'fixedSchedule', label: 'On a schedule' },
   { type: 'weekdays', label: 'Weekdays' },
   { type: 'afterCompletion', label: 'After done' },
+  { type: 'timesPerWeek', label: 'Times a week' },
 ];
 const WEEKDAYS: { day: Weekday; label: string }[] = [
   { day: 1, label: 'Mon' },
@@ -49,18 +50,24 @@ export function TaskForm({ task, categories, today, onSubmit }: TaskFormProps) {
   const [unit, setUnit] = useState<IntervalUnit>(
     initial && 'unit' in initial ? initial.unit : 'week',
   );
+  const [times, setTimes] = useState(
+    initial?.type === 'timesPerWeek' ? String(initial.times) : '3',
+  );
   const [weekdays, setWeekdays] = useState<Weekday[]>(
     initial?.type === 'weekdays' ? initial.days : [weekdayOf(today)],
   );
   const [dueDay, setDueDay] = useState<DayKey | null>(task ? task.nextDueDay : today);
 
   const everyCount = Number(every);
+  const timesCount = Number(times);
   const needsInterval = recurrenceType === 'fixedSchedule' || recurrenceType === 'afterCompletion';
   const isValid =
     title.trim() !== '' &&
     categoryId !== undefined &&
     (!needsInterval || (Number.isInteger(everyCount) && everyCount >= 1)) &&
     (recurrenceType !== 'weekdays' || weekdays.length > 0) &&
+    (recurrenceType !== 'timesPerWeek' ||
+      (Number.isInteger(timesCount) && timesCount >= 1 && timesCount <= 7)) &&
     (recurrenceType === 'once' || dueDay !== null);
 
   function toggleWeekday(day: Weekday) {
@@ -101,6 +108,8 @@ export function TaskForm({ task, categories, today, onSubmit }: TaskFormProps) {
         return { type: 'afterCompletion', every: everyCount, unit };
       case 'fixedSchedule':
         return { type: 'fixedSchedule', every: everyCount, unit, anchorDay: scheduleAnchor() };
+      case 'timesPerWeek':
+        return { type: 'timesPerWeek', times: timesCount };
     }
   }
 
@@ -184,6 +193,20 @@ export function TaskForm({ task, categories, today, onSubmit }: TaskFormProps) {
                 onPress={() => setUnit(option)}
               />
             ))}
+          </View>
+        </Field>
+      )}
+
+      {recurrenceType === 'timesPerWeek' && (
+        <Field label="Times per week">
+          <View style={styles.chips}>
+            <TextInput
+              value={times}
+              onChangeText={setTimes}
+              keyboardType="number-pad"
+              style={[styles.input, styles.everyInput]}
+            />
+            <Text style={styles.label}>Shows up daily until done this many times (Mon–Sun).</Text>
           </View>
         </Field>
       )}

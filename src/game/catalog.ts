@@ -67,7 +67,7 @@ export const CATALOG: CatalogItem[] = [
     name: 'Ball',
     rarity: 'rare',
     price: 100,
-    unlock: { category: 'Exercise', tasks: 10 },
+    unlock: { category: 'Self care', tasks: 10 },
   },
   {
     id: 'skateboard',
@@ -75,7 +75,7 @@ export const CATALOG: CatalogItem[] = [
     name: 'Skateboard',
     rarity: 'epic',
     price: 250,
-    unlock: { category: 'Exercise', tasks: 30 },
+    unlock: { category: 'Self care', tasks: 30 },
   },
 
   // Gift-only collectibles

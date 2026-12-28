@@ -1,4 +1,11 @@
-import { addDays as addDaysToDate, addMonths, format, parseISO, subHours } from 'date-fns';
+import {
+  addDays as addDaysToDate,
+  addMonths,
+  format,
+  parseISO,
+  startOfWeek,
+  subHours,
+} from 'date-fns';
 
 import type { DayKey, IntervalUnit, Weekday } from './types';
 
@@ -25,6 +32,11 @@ export function addInterval(day: DayKey, count: number, unit: IntervalUnit): Day
     case 'month':
       return format(addMonths(date, count), 'yyyy-MM-dd');
   }
+}
+
+/** The Monday that starts the week containing day. */
+export function weekStart(day: DayKey): DayKey {
+  return format(startOfWeek(parseDayKey(day), { weekStartsOn: 1 }), 'yyyy-MM-dd');
 }
 
 export function weekdayOf(day: DayKey): Weekday {

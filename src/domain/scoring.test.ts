@@ -3,15 +3,23 @@ import { levelFor, pointsByDay, totalXp } from './scoring';
 describe('pointsByDay', () => {
   test('adds effort points per day and ignores skips', () => {
     const points = pointsByDay([
-      { type: 'complete', day: '2026-12-28', effort: 'small' },
-      { type: 'complete', day: '2026-12-28', effort: 'medium' },
-      { type: 'skip', day: '2026-12-28', effort: 'epic' },
-      { type: 'complete', day: '2026-12-29', effort: 'trivial' },
+      { type: 'complete', day: '2026-12-28', effort: 'small', targetReached: false },
+      { type: 'complete', day: '2026-12-28', effort: 'medium', targetReached: false },
+      { type: 'skip', day: '2026-12-28', effort: 'epic', targetReached: false },
+      { type: 'complete', day: '2026-12-29', effort: 'trivial', targetReached: false },
     ]);
 
     expect(points.get('2026-12-28')).toBe(30);
     expect(points.get('2026-12-29')).toBe(5);
   });
+});
+
+test('meeting a weekly target adds a bonus of three times the effort points', () => {
+  const points = pointsByDay([
+    { type: 'complete', day: '2026-12-30', effort: 'medium', targetReached: true },
+  ]);
+
+  expect(points.get('2026-12-30')).toBe(20 + 60);
 });
 
 test('totalXp adds a bonus on days that hit the goal', () => {

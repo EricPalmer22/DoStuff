@@ -11,6 +11,7 @@ import { groupTasksForToday } from '@/domain/today';
 import { useSettings } from '@/hooks/use-settings';
 import { useActiveTasks, useCategories } from '@/hooks/use-tasks';
 import { useAdvanceDay, useToday } from '@/hooks/use-today';
+import { useWeekCompletions } from '@/hooks/use-week-completions';
 
 export default function TodayScreen() {
   const today = useToday();
@@ -18,6 +19,7 @@ export default function TodayScreen() {
   const tasks = useActiveTasks();
   const categories = useCategories();
   const settings = useSettings();
+  const weekCompletions = useWeekCompletions();
   const groups = groupTasksForToday(tasks, today);
   const nothingDue = groups.overdue.length === 0 && groups.dueToday.length === 0;
 
@@ -31,6 +33,7 @@ export default function TodayScreen() {
             task={task}
             category={categories.find((c) => c.id === task.categoryId)}
             today={today}
+            timesDoneThisWeek={weekCompletions.get(task.id) ?? 0}
           />
         ))}
       </View>

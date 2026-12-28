@@ -10,6 +10,8 @@ import m0005 from './0005_inventory_source.sql';
 import m0006 from './0006_settings.sql';
 import m0007 from './0007_onboarded.sql';
 import m0008 from './0008_vibration.sql';
+import m0009 from './0009_rename_exercise.sql';
+import m0010 from './0010_event_target_reached.sql';
 
   export default {
     journal,
@@ -22,7 +24,9 @@ m0004,
 m0005,
 m0006,
 m0007,
-m0008
+m0008,
+m0009,
+m0010
     }
   }
   

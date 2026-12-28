@@ -30,3 +30,6 @@ export const GIFT_RARITY_WEIGHTS = {
   rare: 25,
   epic: 5,
 };
+
+/** Finishing a "times a week" target pays this many times the task's effort points on top. */
+export const WEEKLY_TARGET_BONUS_MULTIPLIER = 3;

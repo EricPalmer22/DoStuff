@@ -1,4 +1,4 @@
-import { addDays, addInterval, laterOf, weekdayOf } from './day';
+import { addDays, addInterval, laterOf, weekdayOf, weekStart } from './day';
 import type { DayKey, IntervalUnit, Recurrence, Weekday } from './types';
 
 /** The first due day of a newly scheduled task, given the day the user picked. */
@@ -11,12 +11,14 @@ export function firstDueDay(recurrence: Recurrence, startDay: DayKey): DayKey {
 
 /**
  * When the task is due next after being completed or skipped on resolvedDay.
- * Returns null when the task is finished for good.
+ * Returns null when the task is finished for good. timesDoneThisWeek, including this time,
+ * matters only for 'timesPerWeek' tasks.
  */
 export function nextDueDay(
   recurrence: Recurrence,
   dueDay: DayKey | null,
   resolvedDay: DayKey,
+  timesDoneThisWeek = 0,
 ): DayKey | null {
   // Finishing a scheduled task early still uses up that occurrence.
   const occurrenceDay = dueDay ? laterOf(dueDay, resolvedDay) : resolvedDay;
@@ -30,6 +32,11 @@ export function nextDueDay(
       return firstScheduledAfter(recurrence, occurrenceDay);
     case 'weekdays':
       return firstWeekdayOnOrAfter(recurrence.days, addDays(occurrenceDay, 1));
+    case 'timesPerWeek':
+      // Available again tomorrow until the week's target is met, then from next Monday.
+      return timesDoneThisWeek >= recurrence.times
+        ? addDays(weekStart(resolvedDay), 7)
+        : addDays(resolvedDay, 1);
   }
 }
 

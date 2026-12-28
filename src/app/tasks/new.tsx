@@ -1,5 +1,6 @@
-import { router } from 'expo-router';
+import { Link, router, Stack } from 'expo-router';
 
+import { HeaderButton } from '@/components/header-button';
 import { TaskForm } from '@/components/task-form';
 import { createTask } from '@/db/tasks';
 import { useCategories } from '@/hooks/use-tasks';
@@ -13,13 +14,24 @@ export default function NewTaskScreen() {
   if (categories.length === 0) return null;
 
   return (
-    <TaskForm
-      categories={categories}
-      today={today}
-      onSubmit={(values) => {
-        createTask(values);
-        router.back();
-      }}
-    />
+    <>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Link href="/tasks/templates" asChild>
+              <HeaderButton label="Templates" />
+            </Link>
+          ),
+        }}
+      />
+      <TaskForm
+        categories={categories}
+        today={today}
+        onSubmit={(values) => {
+          createTask(values);
+          router.back();
+        }}
+      />
+    </>
   );
 }

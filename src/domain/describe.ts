@@ -26,6 +26,8 @@ export function describeRecurrence(recurrence: Recurrence): string {
       return `Every ${describeWeekdays(recurrence.days)}`;
     case 'afterCompletion':
       return `${describeInterval(recurrence.every, recurrence.unit)} after done`;
+    case 'timesPerWeek':
+      return `${recurrence.times}× a week`;
   }
 }
 

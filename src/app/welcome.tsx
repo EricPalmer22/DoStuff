@@ -4,9 +4,9 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Chip } from '@/components/chip';
 import { colors, spacing } from '@/components/theme';
-import { STARTER_TASKS, type StarterTask } from '@/config/starter-tasks';
+import { TASK_TEMPLATES, type TaskTemplate } from '@/config/task-templates';
 import { updateSettings } from '@/db/settings';
-import { createTask } from '@/db/tasks';
+import { createTaskFromTemplate } from '@/db/tasks';
 import { useCategories } from '@/hooks/use-tasks';
 import { useToday } from '@/hooks/use-today';
 
@@ -19,26 +19,21 @@ const HOW_IT_WORKS = [
   ['🧦', "Chores left overdue clutter your companion's home. Rewards from tasks decorate it."],
 ];
 
+const STARTER_TEMPLATES = TASK_TEMPLATES.filter((template) => template.starter);
+
 export default function WelcomeScreen() {
   const today = useToday();
   const categories = useCategories();
-  const [picked, setPicked] = useState<StarterTask[]>([]);
+  const [picked, setPicked] = useState<TaskTemplate[]>([]);
 
-  function togglePick(task: StarterTask) {
+  function togglePick(task: TaskTemplate) {
     setPicked(picked.includes(task) ? picked.filter((t) => t !== task) : [...picked, task]);
   }
 
   function finish() {
     for (const task of picked) {
       const category = categories.find((c) => c.name === task.category);
-      if (!category) continue;
-      createTask({
-        title: task.title,
-        categoryId: category.id,
-        effort: task.effort,
-        recurrence: { type: 'afterCompletion', every: task.every, unit: task.unit },
-        nextDueDay: today,
-      });
+      if (category) createTaskFromTemplate(task, category.id, today);
     }
     updateSettings({ onboarded: true });
     router.replace('/');
@@ -58,9 +53,9 @@ export default function WelcomeScreen() {
       </View>
 
       <Text style={styles.sectionTitle}>Pick some tasks to start with</Text>
-      <Text style={styles.hint}>You can edit them or add your own any time.</Text>
+      <Text style={styles.hint}>More templates are under New task, and you can add your own.</Text>
       <View style={styles.chips}>
-        {STARTER_TASKS.map((task) => (
+        {STARTER_TEMPLATES.map((task) => (
           <Chip
             key={task.title}
             label={task.title}

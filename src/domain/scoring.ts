@@ -2,6 +2,7 @@ import {
   DAILY_GOAL_BONUS_XP,
   DAILY_GOAL_POINTS,
   EFFORT_POINTS,
+  WEEKLY_TARGET_BONUS_MULTIPLIER,
   XP_PER_LEVEL,
 } from '@/config/balance';
 
@@ -11,6 +12,7 @@ interface ScoredEvent {
   type: TaskEventType;
   day: DayKey;
   effort: Effort;
+  targetReached: boolean;
 }
 
 export interface LevelProgress {
@@ -23,7 +25,9 @@ export function pointsByDay(events: ScoredEvent[]): Map<DayKey, number> {
   const points = new Map<DayKey, number>();
   for (const event of events) {
     if (event.type !== 'complete') continue;
-    points.set(event.day, (points.get(event.day) ?? 0) + EFFORT_POINTS[event.effort]);
+    const effortPoints = EFFORT_POINTS[event.effort];
+    const bonus = event.targetReached ? effortPoints * WEEKLY_TARGET_BONUS_MULTIPLIER : 0;
+    points.set(event.day, (points.get(event.day) ?? 0) + effortPoints + bonus);
   }
   return points;
 }

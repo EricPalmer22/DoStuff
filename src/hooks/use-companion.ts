@@ -2,6 +2,7 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 
 import { db } from '@/db/client';
 import { companions } from '@/db/schema';
+import { isOverdue } from '@/domain/today';
 import { moodFor, stageFor } from '@/game/companion';
 
 import { useProgress } from './use-progress';
@@ -19,10 +20,7 @@ export function useCompanion() {
     categories.filter((c) => c.kind === 'required').map((c) => c.id),
   );
   const overdueChores = tasks.filter(
-    (task) =>
-      task.nextDueDay !== null &&
-      task.nextDueDay < today &&
-      requiredCategoryIds.has(task.categoryId),
+    (task) => isOverdue(task, today) && requiredCategoryIds.has(task.categoryId),
   );
   const overdueRequired = overdueChores.length;
 

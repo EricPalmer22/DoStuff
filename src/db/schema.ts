@@ -34,6 +34,8 @@ export const taskEvents = sqliteTable('task_events', {
   type: text('type').$type<TaskEventType>().notNull(),
   day: text('day').$type<DayKey>().notNull(),
   effort: text('effort').$type<Effort>().notNull().default('small'),
+  /** True for the completion that met a "times a week" target. */
+  targetReached: integer('target_reached', { mode: 'boolean' }).notNull().default(false),
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()
     .$defaultFn(() => new Date()),

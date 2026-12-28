@@ -14,6 +14,7 @@ export type Recurrence =
   | { type: 'once' }
   | { type: 'fixedSchedule'; every: number; unit: IntervalUnit; anchorDay: DayKey }
   | { type: 'weekdays'; days: Weekday[] }
-  | { type: 'afterCompletion'; every: number; unit: IntervalUnit };
+  | { type: 'afterCompletion'; every: number; unit: IntervalUnit }
+  | { type: 'timesPerWeek'; times: number };
 
 export type TaskEventType = 'complete' | 'skip';

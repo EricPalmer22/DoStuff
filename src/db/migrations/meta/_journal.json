@@ -64,6 +64,20 @@
       "when": 1798482672689,
       "tag": "0008_vibration",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798483993750,
+      "tag": "0009_rename_exercise",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798484114220,
+      "tag": "0010_event_target_reached",
+      "breakpoints": true
     }
   ]
 }

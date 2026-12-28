@@ -63,6 +63,23 @@ describe('nextDueDay', () => {
   });
 });
 
+describe('timesPerWeek', () => {
+  const threeTimes: Recurrence = { type: 'timesPerWeek', times: 3 };
+
+  test('stays available from tomorrow until the target is met', () => {
+    expect(nextDueDay(threeTimes, MONDAY, MONDAY, 1)).toBe('2026-12-29');
+    expect(nextDueDay(threeTimes, MONDAY, MONDAY, 2)).toBe('2026-12-29');
+  });
+
+  test('meeting the target hides it until next Monday', () => {
+    expect(nextDueDay(threeTimes, '2026-12-30', '2026-12-30', 3)).toBe('2027-01-04');
+  });
+
+  test('a Sunday completion rolls into the new week', () => {
+    expect(nextDueDay(threeTimes, '2027-01-03', '2027-01-03', 1)).toBe('2027-01-04');
+  });
+});
+
 describe('firstDueDay', () => {
   test('weekdays start on the first matching day', () => {
     expect(firstDueDay({ type: 'weekdays', days: [5] }, MONDAY)).toBe('2027-01-01');

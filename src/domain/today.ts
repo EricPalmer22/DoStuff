@@ -1,10 +1,18 @@
 import { addDays } from './day';
-import type { DayKey } from './types';
+import type { DayKey, Recurrence } from './types';
 
 const UPCOMING_DAYS = 7;
 
 interface Schedulable {
   nextDueDay: DayKey | null;
+  recurrence: Recurrence;
+}
+
+/** Weekly-target tasks are never overdue: they're simply available until the target is met. */
+export function isOverdue(task: Schedulable, today: DayKey): boolean {
+  return (
+    task.recurrence.type !== 'timesPerWeek' && task.nextDueDay !== null && task.nextDueDay < today
+  );
 }
 
 export interface TodayGroups<T> {
@@ -24,8 +32,8 @@ export function groupTasksForToday<T extends Schedulable>(
   for (const task of tasks) {
     const due = task.nextDueDay;
     if (due === null) groups.anytime.push(task);
-    else if (due < today) groups.overdue.push(task);
-    else if (due === today) groups.dueToday.push(task);
+    else if (isOverdue(task, today)) groups.overdue.push(task);
+    else if (due <= today) groups.dueToday.push(task);
     else if (due <= upcomingUntil) groups.upcoming.push(task);
   }
 

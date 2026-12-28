@@ -1,0 +1,1 @@
+ALTER TABLE `task_events` ADD `target_reached` integer DEFAULT false NOT NULL;

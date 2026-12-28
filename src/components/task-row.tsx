@@ -6,6 +6,7 @@ import type { Category, Task } from '@/db/schema';
 import { completeTask, skipTask, snoozeTask } from '@/db/tasks';
 import { addDays } from '@/domain/day';
 import { describeDueDay, describeRecurrence } from '@/domain/describe';
+import { isOverdue as isTaskOverdue } from '@/domain/today';
 import type { DayKey } from '@/domain/types';
 
 import { colors, spacing } from './theme';
@@ -14,16 +15,19 @@ interface TaskRowProps {
   task: Task;
   category: Category | undefined;
   today: DayKey;
+  timesDoneThisWeek: number;
 }
 
-export function TaskRow({ task, category, today }: TaskRowProps) {
+export function TaskRow({ task, category, today, timesDoneThisWeek }: TaskRowProps) {
   const [expanded, setExpanded] = useState(false);
-  const isOverdue = task.nextDueDay !== null && task.nextDueDay < today;
+  const isOverdue = isTaskOverdue(task, today);
   const isDue = task.nextDueDay !== null && task.nextDueDay <= today;
   const details = [
     category?.name,
     describeRecurrence(task.recurrence),
-    task.nextDueDay && describeDueDay(task.nextDueDay, today),
+    task.recurrence.type === 'timesPerWeek'
+      ? `${timesDoneThisWeek}/${task.recurrence.times} this week`
+      : task.nextDueDay && describeDueDay(task.nextDueDay, today),
   ].filter(Boolean);
 
   return (
