@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Button } from '@/components/button';
+import { Chip } from '@/components/chip';
 import { CoinPill } from '@/components/coin-pill';
 import { ProgressBar } from '@/components/progress-bar';
 import { SectionHeader } from '@/components/section-header';
@@ -42,32 +44,54 @@ const MAKEOVER: { part: RoomPart; title: string }[] = [
   { part: 'rug', title: '🧶 Rugs' },
 ];
 
+type Tab = 'decor' | 'room' | 'unlocks';
+const TABS: { tab: Tab; label: string }[] = [
+  { tab: 'decor', label: '🛍️ Decor' },
+  { tab: 'room', label: '🎨 Room' },
+  { tab: 'unlocks', label: '🔒 Unlocks' },
+];
+
 export default function ShopScreen() {
   const today = useToday();
   const restockIn = daysUntilRestock(today);
   const seasonLeft = daysLeftInSeason(today);
-  const sections = [
-    {
-      title: `🗓️ ${monthName(monthOf(today))} collection`,
-      note: `${seasonLeft} ${seasonLeft === 1 ? 'day' : 'days'} left`,
-      items: seasonalItems(monthOf(today)),
-    },
-    {
-      title: '🛍️ This week',
-      note: `New stock in ${restockIn} ${restockIn === 1 ? 'day' : 'days'}`,
-      items: weeklyStock(today),
-    },
-    { title: '🔒 Unlockables', note: 'Earned by finishing tasks', items: UNLOCKABLES },
-  ];
+  const [tab, setTab] = useState<Tab>('decor');
+  const sections = {
+    decor: [
+      {
+        title: `🗓️ ${monthName(monthOf(today))} collection`,
+        note: `${seasonLeft} ${seasonLeft === 1 ? 'day' : 'days'} left`,
+        items: seasonalItems(monthOf(today)),
+      },
+      {
+        title: '🛍️ This week',
+        note: `New stock in ${restockIn} ${restockIn === 1 ? 'day' : 'days'}`,
+        items: weeklyStock(today),
+      },
+    ],
+    room: [],
+    unlocks: [{ title: '🔒 Unlockables', note: 'Earned by finishing tasks', items: UNLOCKABLES }],
+  }[tab];
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.hero}>
         <View style={styles.heroText}>
           <Text style={styles.heroTitle}>Decor shop</Text>
-          <Text style={styles.heroSubtitle}>Seasonal sets, weekly finds and fresh treats.</Text>
+          <Text style={styles.heroSubtitle}>Seasonal sets, weekly finds and room makeovers.</Text>
         </View>
         <CoinPill />
+      </View>
+
+      <View style={styles.tabs}>
+        {TABS.map((option) => (
+          <Chip
+            key={option.tab}
+            label={option.label}
+            selected={tab === option.tab}
+            onPress={() => setTab(option.tab)}
+          />
+        ))}
       </View>
 
       {sections.map((section) => (
@@ -84,16 +108,17 @@ export default function ShopScreen() {
         </View>
       ))}
 
-      {MAKEOVER.map(({ part, title }) => (
-        <View key={part} style={styles.section}>
-          <SectionHeader title={title} right={<Text style={styles.note}>Yours to keep</Text>} />
-          <View style={styles.grid}>
-            {stylesFor(part).map((option, index) => (
-              <StyleCard key={option.id} option={option} index={index} />
-            ))}
+      {tab === 'room' &&
+        MAKEOVER.map(({ part, title }) => (
+          <View key={part} style={styles.section}>
+            <SectionHeader title={title} right={<Text style={styles.note}>Yours to keep</Text>} />
+            <View style={styles.grid}>
+              {stylesFor(part).map((option, index) => (
+                <StyleCard key={option.id} option={option} index={index} />
+              ))}
+            </View>
           </View>
-        </View>
-      ))}
+        ))}
     </ScrollView>
   );
 }
@@ -261,6 +286,11 @@ const styles = StyleSheet.create({
     ...type.caption,
     color: colors.onColor,
     opacity: 0.9,
+  },
+  tabs: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing.sm,
   },
   section: {
     gap: spacing.md,
