@@ -17,8 +17,9 @@ import Animated, {
 import { Button } from '@/components/button';
 import { colors, gradients, radius, spacing, type, rarityColors } from '@/components/theme';
 import { receiveGift } from '@/db/inventory';
-import { CATALOG, isUnlocked, type CatalogItem } from '@/game/catalog';
+import type { CatalogItem } from '@/game/catalog';
 import { pickGift } from '@/game/gifts';
+import { giftPool } from '@/game/shop';
 import { useCompletedByCategory, useGiftAvailable } from '@/hooks/use-collection';
 import { useToday } from '@/hooks/use-today';
 
@@ -54,8 +55,7 @@ export default function GiftScreen() {
   }));
 
   function openGift() {
-    const pool = CATALOG.filter((item) => isUnlocked(item, completedByCategory));
-    const picked = pickGift(pool, Math.random());
+    const picked = pickGift(giftPool(today, completedByCategory), Math.random());
     receiveGift(picked.id, today);
     setGift(picked);
   }

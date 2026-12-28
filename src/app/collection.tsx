@@ -16,17 +16,32 @@ import {
   rarityColors,
 } from '@/components/theme';
 import { CATALOG, type CatalogItem } from '@/game/catalog';
+import { monthName, monthOf } from '@/game/shop';
 import { useCompletedByCategory } from '@/hooks/use-collection';
 import { useInventory } from '@/hooks/use-inventory';
+import { useToday } from '@/hooks/use-today';
 
+/** Temporary treats come and go, so only lasting items count toward the collection. */
+const COLLECTIBLES = CATALOG.filter((item) => !item.lastsDays);
 const UNLOCK_CATEGORIES = [
   ...new Set(CATALOG.flatMap((item) => (item.unlock ? [item.unlock.category] : []))),
 ];
 
 export default function CollectionScreen() {
+  const today = useToday();
   const items = useInventory();
   const completedByCategory = useCompletedByCategory();
   const ownedIds = new Set(items.map((item) => item.itemId));
+  const ownedCount = COLLECTIBLES.filter((item) => ownedIds.has(item.id)).length;
+  const currentMonth = monthOf(today);
+  const months = Array.from({ length: 12 }, (_, i) => ((currentMonth - 1 + i) % 12) + 1);
+  const sections = [
+    { title: 'Everyday', items: COLLECTIBLES.filter((item) => !item.month) },
+    ...months.map((month) => ({
+      title: month === currentMonth ? `${monthName(month)} · in the shop now` : monthName(month),
+      items: COLLECTIBLES.filter((item) => item.month === month),
+    })),
+  ];
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -34,9 +49,9 @@ export default function CollectionScreen() {
         <Text style={styles.heroEmoji}>🏆</Text>
         <View style={styles.heroText}>
           <Text style={styles.heroTitle}>
-            {ownedIds.size} / {CATALOG.length} collected
+            {ownedCount} / {COLLECTIBLES.length} collected
           </Text>
-          <ProgressBar fraction={ownedIds.size / CATALOG.length} fill={gradients.gold} />
+          <ProgressBar fraction={ownedCount / COLLECTIBLES.length} fill={gradients.gold} />
         </View>
       </View>
 
@@ -53,42 +68,57 @@ export default function CollectionScreen() {
         </Card>
       </View>
 
-      <View style={styles.section}>
-        <SectionHeader title="All items" />
-        <View style={styles.grid}>
-          {CATALOG.map((item, index) => {
-            const owned = ownedIds.has(item.id);
-            const rarity = rarityColors[item.rarity];
-            return (
-              <Animated.View
-                key={item.id}
-                entering={FadeInDown.delay(index * 25).springify()}
-                style={[
-                  styles.tile,
-                  owned
-                    ? { backgroundColor: rarity.soft, borderColor: rarity.main }
-                    : styles.lockedTile,
-                ]}
-              >
-                {owned ? (
-                  <Text style={styles.emoji}>{item.emoji}</Text>
-                ) : (
-                  <View style={styles.mystery}>
-                    <Text style={styles.mysteryMark}>?</Text>
-                  </View>
-                )}
-                <Text style={[styles.name, owned && styles.ownedName]} numberOfLines={1}>
-                  {owned ? item.name : howToGet(item)}
-                </Text>
-                {owned && (
-                  <Text style={[styles.rarity, { color: rarity.main }]}>{item.rarity}</Text>
-                )}
-              </Animated.View>
-            );
-          })}
+      {sections.map((section) => (
+        <View key={section.title} style={styles.section}>
+          <SectionHeader
+            title={section.title}
+            right={
+              <Text style={styles.sectionCount}>
+                {section.items.filter((item) => ownedIds.has(item.id)).length} /{' '}
+                {section.items.length}
+              </Text>
+            }
+          />
+          <View style={styles.grid}>
+            {section.items.map((item, index) => (
+              <ItemTile key={item.id} item={item} owned={ownedIds.has(item.id)} index={index} />
+            ))}
+          </View>
         </View>
-      </View>
+      ))}
     </ScrollView>
+  );
+}
+
+interface ItemTileProps {
+  item: CatalogItem;
+  owned: boolean;
+  index: number;
+}
+
+function ItemTile({ item, owned, index }: ItemTileProps) {
+  const rarity = rarityColors[item.rarity];
+
+  return (
+    <Animated.View
+      entering={FadeInDown.delay(index * 25).springify()}
+      style={[
+        styles.tile,
+        owned ? { backgroundColor: rarity.soft, borderColor: rarity.main } : styles.lockedTile,
+      ]}
+    >
+      {owned ? (
+        <Text style={styles.emoji}>{item.emoji}</Text>
+      ) : (
+        <View style={styles.mystery}>
+          <Text style={styles.mysteryMark}>?</Text>
+        </View>
+      )}
+      <Text style={[styles.name, owned && styles.ownedName]} numberOfLines={1}>
+        {owned ? item.name : howToGet(item)}
+      </Text>
+      {owned && <Text style={[styles.rarity, { color: rarity.main }]}>{item.rarity}</Text>}
+    </Animated.View>
   );
 }
 
@@ -134,11 +164,16 @@ function CategoryProgress({ category, completed }: CategoryProgressProps) {
 
 function howToGet(item: CatalogItem): string {
   if (item.unlock) return `${item.unlock.tasks} ${item.unlock.category}`;
+  if (item.month) return `${monthName(item.month)} shop`;
   if (item.price !== undefined) return 'Shop';
   return 'Gift only';
 }
 
 const styles = StyleSheet.create({
+  sectionCount: {
+    ...type.caption,
+    color: colors.muted,
+  },
   container: {
     padding: spacing.lg,
     gap: spacing.xl,

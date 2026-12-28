@@ -4,6 +4,7 @@ import Animated, { FadeInDown, FadeOut, LinearTransition } from 'react-native-re
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CompanionCard } from '@/components/companion-card';
+import { DoneRow } from '@/components/done-row';
 import { EmptyState } from '@/components/empty-state';
 import { HeaderButton } from '@/components/header-button';
 import { PressableScale } from '@/components/pressable-scale';
@@ -13,6 +14,7 @@ import { TaskRow } from '@/components/task-row';
 import { colors, fonts, gradients, radius, shadows, spacing } from '@/components/theme';
 import type { Task } from '@/db/schema';
 import { groupTasksForToday } from '@/domain/today';
+import { useDoneToday } from '@/hooks/use-done-today';
 import { useSettings } from '@/hooks/use-settings';
 import { useActiveTasks, useCategories } from '@/hooks/use-tasks';
 import { useAdvanceDay, useToday } from '@/hooks/use-today';
@@ -26,7 +28,10 @@ export default function TodayScreen() {
   const categories = useCategories();
   const settings = useSettings();
   const weekCompletions = useWeekCompletions();
+  const doneToday = useDoneToday();
+  const doneIds = new Set(doneToday.map((done) => done.task.id));
   const groups = groupTasksForToday(tasks, today);
+  const notDoneToday = (task: Task) => !doneIds.has(task.id);
   const nothingDue = groups.overdue.length === 0 && groups.dueToday.length === 0;
 
   const renderSection = (title: string, accent: string, sectionTasks: Task[]) =>
@@ -98,8 +103,29 @@ export default function TodayScreen() {
         )}
         {renderSection('⏰ Overdue', colors.overdue, groups.overdue)}
         {renderSection('☀️ Today', colors.primary, groups.dueToday)}
-        {renderSection('📅 Coming up', colors.muted, groups.upcoming)}
-        {renderSection('✨ Anytime', colors.epic, groups.anytime)}
+        {doneToday.length > 0 && (
+          <Animated.View layout={LinearTransition} style={styles.section}>
+            <SectionHeader
+              title="✅ Done today"
+              right={
+                <View style={[styles.count, { backgroundColor: colors.success }]}>
+                  <Text style={styles.countLabel}>{doneToday.length}</Text>
+                </View>
+              }
+            />
+            {doneToday.map((done) => (
+              <Animated.View key={done.eventId} entering={FadeInDown} layout={LinearTransition}>
+                <DoneRow
+                  title={done.task.title}
+                  effort={done.effort}
+                  category={categories.find((c) => c.id === done.task.categoryId)}
+                />
+              </Animated.View>
+            ))}
+          </Animated.View>
+        )}
+        {renderSection('📅 Coming up', colors.muted, groups.upcoming.filter(notDoneToday))}
+        {renderSection('✨ Anytime', colors.epic, groups.anytime.filter(notDoneToday))}
       </ScrollView>
 
       <PressableScale

@@ -28,19 +28,23 @@ The game layer only _reads_ the task engine's output (events, streak, level, ove
 ## Economy
 
 - **Coins:** 1 coin per point earned, plus the daily goal bonus. The balance is coins earned (from task events) minus coins spent (purchases).
-- **Shop:** decor items bought with coins.
+- **Shop:** decor items bought with coins, in three sections, so there's always something new to work toward:
+  - **This month's collection:** every month has its own seasonal set (spooky in October, holidays in December, and so on). These items are only sold during their month and are kept forever once bought. Next year's season can add new pieces.
+  - **This week:** 4 permanent items and 3 temporary treats, picked from the everyday catalog. They're the same all week and change every Monday.
+  - **Unlockables:** the category unlock items below, always listed.
+- **Temporary treats:** cheap items that are temporary by nature (💐 🎈 🎂 🍕 🎃), which leave the room after a few days. They give coins a short-term use alongside saving up for permanent pieces. An expired item stays in the inventory history, so the coins spent still count, but it no longer appears in the room.
 - **Category unlocks:** each category unlocks its own themed items after a milestone, for example 10 Hobby tasks unlocks the easel 🎨 in the shop and in the gift pool. This gives optional categories unique rewards without needing extra currencies.
   - Household → furniture
   - Hobby → art and decor
   - Self care → toys and outfits for the companion
-- **Daily gift 🎁:** hitting the daily goal unlocks a gift box with a random item. Rarer items are less likely (common 70 / rare 25 / epic 5). It must be opened that day. Some collectibles (🦆 🌈 👑 …) can only come from gifts. This is the surprise mechanic.
-- **Collection screen:** every item in the catalog, with owned items shown and unowned ones as silhouettes.
+- **Daily gift 🎁:** hitting the daily goal unlocks a gift box with a random item. Rarer items are less likely (common 70 / rare 25 / epic 5). It must be opened that day. Gifts are never temporary, and seasonal items can only drop during their month. Some collectibles (🦆 🌈 👑 …) can only come from gifts. This is the surprise mechanic.
+- **Collection screen:** every lasting item, grouped into everyday items and the 12 monthly sets, starting from the current month. Owned items are shown, and unowned ones as silhouettes that say where to get them. Temporary treats don't count toward the collection.
 
 ## New data
 
 - `companion`: species, name, hatched day (a single row)
 - `inventory`: item id, source (shop or gift), coins spent, day acquired, and its x, y spot in the room (0–1, or empty when put away)
-- The item catalog lives in code (`src/game/catalog.ts`): id, emoji, name, price, rarity, and an optional category unlock.
+- The item catalog lives in code (`src/game/catalog.ts`): id, emoji, name, price, rarity, an optional category unlock, `lastsDays` for temporary items, and `month` for seasonal ones. Expiry is worked out from the purchase day and `lastsDays`, so it needs no extra column.
 
 ## Build order
 

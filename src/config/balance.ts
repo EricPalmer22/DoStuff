@@ -33,3 +33,7 @@ export const GIFT_RARITY_WEIGHTS = {
 
 /** Finishing a "times a week" target pays this many times the task's effort points on top. */
 export const WEEKLY_TARGET_BONUS_MULTIPLIER = 3;
+
+/** How many permanent and temporary items the shop stocks each week. */
+export const SHOP_WEEKLY_PERMANENT = 4;
+export const SHOP_WEEKLY_TEMPORARY = 3;

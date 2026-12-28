@@ -1,6 +1,7 @@
 import {
   addDays as addDaysToDate,
   addMonths,
+  differenceInCalendarDays,
   format,
   parseISO,
   startOfWeek,
@@ -45,4 +46,8 @@ export function weekdayOf(day: DayKey): Weekday {
 
 export function laterOf(a: DayKey, b: DayKey): DayKey {
   return a > b ? a : b;
+}
+
+export function daysBetween(from: DayKey, to: DayKey): number {
+  return differenceInCalendarDays(parseDayKey(to), parseDayKey(from));
 }

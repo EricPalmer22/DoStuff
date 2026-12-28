@@ -17,85 +17,121 @@ import {
   rarityColors,
 } from '@/components/theme';
 import { buyItem } from '@/db/inventory';
-import { CATALOG, isUnlocked } from '@/game/catalog';
+import { CATALOG, isExpired, isUnlocked, type CatalogItem } from '@/game/catalog';
+import {
+  daysLeftInSeason,
+  daysUntilRestock,
+  monthName,
+  monthOf,
+  seasonalItems,
+  weeklyStock,
+} from '@/game/shop';
 import { useCompletedByCategory } from '@/hooks/use-collection';
 import { useCoins, useInventory } from '@/hooks/use-inventory';
 import { useToday } from '@/hooks/use-today';
 
-const SHOP_ITEMS = CATALOG.filter((item) => item.price !== undefined);
-const SECTIONS = [
-  { title: 'Decor', items: SHOP_ITEMS.filter((item) => !item.unlock) },
-  { title: 'Unlockables', items: SHOP_ITEMS.filter((item) => item.unlock) },
-];
+const UNLOCKABLES = CATALOG.filter((item) => item.unlock);
 
 export default function ShopScreen() {
   const today = useToday();
-  const coins = useCoins();
-  const items = useInventory();
-  const completedByCategory = useCompletedByCategory();
+  const restockIn = daysUntilRestock(today);
+  const seasonLeft = daysLeftInSeason(today);
+  const sections = [
+    {
+      title: `🗓️ ${monthName(monthOf(today))} collection`,
+      note: `${seasonLeft} ${seasonLeft === 1 ? 'day' : 'days'} left`,
+      items: seasonalItems(monthOf(today)),
+    },
+    {
+      title: '🛍️ This week',
+      note: `New stock in ${restockIn} ${restockIn === 1 ? 'day' : 'days'}`,
+      items: weeklyStock(today),
+    },
+    { title: '🔒 Unlockables', note: 'Earned by finishing tasks', items: UNLOCKABLES },
+  ];
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.hero}>
         <View style={styles.heroText}>
           <Text style={styles.heroTitle}>Decor shop</Text>
-          <Text style={styles.heroSubtitle}>Spend coins to make the room cozy.</Text>
+          <Text style={styles.heroSubtitle}>Seasonal sets, weekly finds and fresh treats.</Text>
         </View>
         <CoinPill />
       </View>
 
-      {SECTIONS.map((section) => (
+      {sections.map((section) => (
         <View key={section.title} style={styles.section}>
-          <SectionHeader title={section.title} />
+          <SectionHeader
+            title={section.title}
+            right={<Text style={styles.note}>{section.note}</Text>}
+          />
           <View style={styles.grid}>
-            {section.items.map((item, index) => {
-              const price = item.price ?? 0;
-              const owned = items.filter((owned) => owned.itemId === item.id).length;
-              const unlocked = isUnlocked(item, completedByCategory);
-              const canBuy = unlocked && coins >= price;
-              const rarity = rarityColors[item.rarity];
-
-              return (
-                <Animated.View
-                  key={item.id}
-                  entering={FadeInDown.delay(index * 40).springify()}
-                  style={[styles.card, { borderColor: rarity.soft }]}
-                >
-                  {owned > 0 && (
-                    <View style={styles.ownedBadge}>
-                      <Text style={styles.ownedText}>×{owned}</Text>
-                    </View>
-                  )}
-                  <View style={[styles.emojiBubble, { backgroundColor: rarity.soft }]}>
-                    <Text style={[styles.emoji, !unlocked && styles.locked]}>{item.emoji}</Text>
-                  </View>
-                  <Text style={styles.name} numberOfLines={1}>
-                    {item.name}
-                  </Text>
-                  <Text style={[styles.rarity, { color: rarity.main }]}>{item.rarity}</Text>
-
-                  {item.unlock && !unlocked ? (
-                    <UnlockProgress
-                      category={item.unlock.category}
-                      completed={completedByCategory.get(item.unlock.category) ?? 0}
-                      needed={item.unlock.tasks}
-                    />
-                  ) : (
-                    <Button
-                      label={`🪙 ${price}`}
-                      variant="gold"
-                      onPress={() => buyItem(item.id, price, today)}
-                      disabled={!canBuy}
-                      style={styles.buy}
-                    />
-                  )}
-                </Animated.View>
-              );
-            })}
+            {section.items.map((item, index) => (
+              <ShopCard key={item.id} item={item} index={index} />
+            ))}
           </View>
         </View>
       ))}
     </ScrollView>
+  );
+}
+
+interface ShopCardProps {
+  item: CatalogItem;
+  index: number;
+}
+
+function ShopCard({ item, index }: ShopCardProps) {
+  const today = useToday();
+  const coins = useCoins();
+  const items = useInventory();
+  const completedByCategory = useCompletedByCategory();
+  const price = item.price ?? 0;
+  const owned = items.filter(
+    (owned) => owned.itemId === item.id && !isExpired(item, owned.acquiredDay, today),
+  );
+  const unlocked = isUnlocked(item, completedByCategory);
+  const rarity = rarityColors[item.rarity];
+
+  return (
+    <Animated.View
+      entering={FadeInDown.delay(index * 40).springify()}
+      style={[styles.card, { borderColor: rarity.soft }]}
+    >
+      {owned.length > 0 && (
+        <View style={styles.ownedBadge}>
+          <Text style={styles.ownedText}>{item.lastsDays ? 'Active' : `×${owned.length}`}</Text>
+        </View>
+      )}
+      <View style={[styles.emojiBubble, { backgroundColor: rarity.soft }]}>
+        <Text style={[styles.emoji, !unlocked && styles.locked]}>{item.emoji}</Text>
+      </View>
+      <Text style={styles.name} numberOfLines={1}>
+        {item.name}
+      </Text>
+      <Text style={[styles.rarity, { color: item.lastsDays ? colors.freeze : rarity.main }]}>
+        {item.lastsDays
+          ? `⏳ ${item.lastsDays} ${item.lastsDays === 1 ? 'day' : 'days'}`
+          : item.rarity}
+      </Text>
+
+      {item.unlock && !unlocked ? (
+        <UnlockProgress
+          category={item.unlock.category}
+          completed={completedByCategory.get(item.unlock.category) ?? 0}
+          needed={item.unlock.tasks}
+        />
+      ) : (
+        <Button
+          label={`🪙 ${price}`}
+          variant="gold"
+          onPress={() => buyItem(item.id, price, today)}
+          disabled={!unlocked || coins < price}
+          style={styles.buy}
+        />
+      )}
+    </Animated.View>
   );
 }
 
@@ -180,7 +216,11 @@ const styles = StyleSheet.create({
   ownedText: {
     fontFamily: fonts.extrabold,
     fontSize: 12,
-    color: colors.onColor,
+    color: colors.background,
+  },
+  note: {
+    ...type.caption,
+    color: colors.muted,
   },
   emojiBubble: {
     width: 76,

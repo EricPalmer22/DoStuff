@@ -10,8 +10,10 @@ import { Room } from '@/components/room';
 import { SectionHeader } from '@/components/section-header';
 import { colors, fonts, radius, shadows, spacing, type } from '@/components/theme';
 import { placeItem } from '@/db/inventory';
-import { catalogItem } from '@/game/catalog';
+import { catalogItem, expiresOn, isExpired } from '@/game/catalog';
 import { SPECIES, type Mood } from '@/game/companion';
+import { daysBetween } from '@/domain/day';
+import type { DayKey } from '@/domain/types';
 import { useCompanion } from '@/hooks/use-companion';
 import { useInventory } from '@/hooks/use-inventory';
 import { useToday } from '@/hooks/use-today';
@@ -26,7 +28,10 @@ const MOOD_LABELS: Record<Mood, string> = {
 export default function HomeScreen() {
   const today = useToday();
   const { companion, stage, mood, overdueChores } = useCompanion();
-  const items = useInventory();
+  const items = useInventory().filter((item) => {
+    const catalogEntry = catalogItem(item.itemId);
+    return !catalogEntry || !isExpired(catalogEntry, item.acquiredDay, today);
+  });
   const placedItems = items.filter((item) => item.x !== null);
   const storedItems = items.filter((item) => item.x === null);
 
@@ -93,6 +98,7 @@ export default function HomeScreen() {
                     <Text style={styles.storedEmoji}>
                       {catalogItem(item.itemId)?.emoji ?? '❓'}
                     </Text>
+                    <DaysLeft itemId={item.itemId} acquiredDay={item.acquiredDay} today={today} />
                   </PressableScale>
                 </Animated.View>
               ))}
@@ -100,6 +106,25 @@ export default function HomeScreen() {
           </ScrollView>
         )}
       </View>
+    </View>
+  );
+}
+
+interface DaysLeftProps {
+  itemId: string;
+  acquiredDay: DayKey;
+  today: DayKey;
+}
+
+/** A small countdown badge on temporary items. */
+function DaysLeft({ itemId, acquiredDay, today }: DaysLeftProps) {
+  const item = catalogItem(itemId);
+  const expiry = item && expiresOn(item, acquiredDay);
+  if (!expiry) return null;
+
+  return (
+    <View style={styles.daysLeft}>
+      <Text style={styles.daysLeftText}>⏳{daysBetween(today, expiry)}d</Text>
     </View>
   );
 }
@@ -180,5 +205,20 @@ const styles = StyleSheet.create({
   },
   storedEmoji: {
     fontSize: 34,
+  },
+  daysLeft: {
+    position: 'absolute',
+    bottom: 2,
+    right: 2,
+    borderRadius: radius.pill,
+    paddingHorizontal: 5,
+    backgroundColor: colors.freezeSoft,
+    borderWidth: 1,
+    borderColor: colors.freeze,
+  },
+  daysLeftText: {
+    fontFamily: fonts.extrabold,
+    fontSize: 10,
+    color: colors.freeze,
   },
 });
