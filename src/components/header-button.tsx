@@ -2,16 +2,18 @@ import { Pressable, type PressableProps, StyleSheet, Text } from 'react-native';
 
 import { colors, fonts, radius, spacing } from './theme';
 
-interface HeaderButtonProps extends PressableProps {
+interface HeaderButtonProps extends Omit<PressableProps, 'style'> {
   label: string;
 }
 
 export function HeaderButton({ label, ...pressableProps }: HeaderButtonProps) {
   return (
+    // Props go first: <Link asChild> passes its own `style` (often undefined), which must not
+    // replace this one.
     <Pressable
-      hitSlop={6}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
       {...pressableProps}
+      hitSlop={4}
+      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
       <Text style={styles.label}>{label}</Text>
     </Pressable>
@@ -20,9 +22,9 @@ export function HeaderButton({ label, ...pressableProps }: HeaderButtonProps) {
 
 const styles = StyleSheet.create({
   button: {
-    minWidth: 36,
-    height: 36,
-    paddingHorizontal: spacing.sm + 2,
+    minWidth: 72,
+    height: 52,
+    paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
     backgroundColor: colors.primarySoft,
     alignItems: 'center',
@@ -33,7 +35,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: fonts.extrabold,
-    fontSize: 15,
+    fontSize: 26,
     color: colors.primary,
   },
 });

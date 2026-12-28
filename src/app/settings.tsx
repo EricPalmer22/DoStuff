@@ -12,7 +12,7 @@ import { exportBackup, importBackup } from '@/db/backup';
 import { updateSettings } from '@/db/settings';
 import type { VibrationSetting } from '@/game/milestones';
 import { useSettings } from '@/hooks/use-settings';
-import { useToday } from '@/hooks/use-today';
+import { useAdvanceDay, useToday } from '@/hooks/use-today';
 import { pickBackupFile, shareBackupFile } from '@/services/backup-file';
 import { vibrate } from '@/services/haptics';
 import { requestNotificationPermission } from '@/services/notifications';
@@ -34,6 +34,7 @@ const VIBRATION_OPTIONS: { value: VibrationSetting; label: string; description: 
 export default function SettingsScreen() {
   const today = useToday();
   const settings = useSettings();
+  const advanceDay = useAdvanceDay();
 
   if (!settings) return null;
 
@@ -148,6 +149,24 @@ export default function SettingsScreen() {
           </Text>
         </Card>
       </View>
+
+      {__DEV__ && (
+        <View style={styles.section}>
+          <SectionHeader title="Testing" />
+          <Card>
+            <View style={styles.row}>
+              <RowIcon icon="⏩" tint={colors.primarySoft} />
+              <View style={styles.rowText}>
+                <Text style={styles.title}>Pretend it&apos;s tomorrow</Text>
+                <Text style={styles.caption}>
+                  Today is {today}. Development builds only. Restarting the app resets it.
+                </Text>
+              </View>
+            </View>
+            <Button label="Day +1" variant="secondary" onPress={advanceDay} />
+          </Card>
+        </View>
+      )}
 
       <View style={styles.section}>
         <SectionHeader title="Backup" />

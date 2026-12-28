@@ -17,13 +17,12 @@ import { groupTasksForToday } from '@/domain/today';
 import { useDoneToday } from '@/hooks/use-done-today';
 import { useSettings } from '@/hooks/use-settings';
 import { useActiveTasks, useCategories } from '@/hooks/use-tasks';
-import { useAdvanceDay, useToday } from '@/hooks/use-today';
+import { useToday } from '@/hooks/use-today';
 import { useWeekCompletions } from '@/hooks/use-week-completions';
 
 export default function TodayScreen() {
   const insets = useSafeAreaInsets();
   const today = useToday();
-  const advanceDay = useAdvanceDay();
   const tasks = useActiveTasks();
   const categories = useCategories();
   const settings = useSettings();
@@ -72,7 +71,6 @@ export default function TodayScreen() {
         options={{
           headerRight: () => (
             <View style={styles.headerButtons}>
-              {__DEV__ && <HeaderButton label="Day +1" onPress={advanceDay} />}
               <Link href="/friends" asChild>
                 <HeaderButton label="👥" />
               </Link>
@@ -169,7 +167,7 @@ const styles = StyleSheet.create({
   },
   headerButtons: {
     flexDirection: 'row',
-    gap: spacing.sm,
+    gap: spacing.md,
   },
   fab: {
     position: 'absolute',
