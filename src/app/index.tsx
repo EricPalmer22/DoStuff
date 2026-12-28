@@ -47,6 +47,9 @@ export default function TodayScreen() {
               <Link href="/tasks/new" asChild>
                 <HeaderButton label="+ New" />
               </Link>
+              <Link href="/settings" asChild>
+                <HeaderButton label="⚙️" />
+              </Link>
             </View>
           ),
         }}

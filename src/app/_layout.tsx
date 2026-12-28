@@ -6,7 +6,11 @@ import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '@/components/theme';
 import { db } from '@/db/client';
 import migrations from '@/db/migrations/migrations';
+import { useReminderSync } from '@/hooks/use-reminder-sync';
 import { TodayProvider } from '@/hooks/use-today';
+import { configureNotifications } from '@/services/notifications';
+
+configureNotifications();
 
 export default function RootLayout() {
   const { success, error } = useMigrations(db, migrations);
@@ -23,6 +27,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <TodayProvider>
+        <ReminderSync />
         <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background } }}>
           <Stack.Screen name="index" options={{ title: 'Today' }} />
           <Stack.Screen name="tasks/index" options={{ title: 'All tasks' }} />
@@ -33,10 +38,16 @@ export default function RootLayout() {
           <Stack.Screen name="shop" options={{ title: 'Shop' }} />
           <Stack.Screen name="collection" options={{ title: 'Collection' }} />
           <Stack.Screen name="gift" options={{ title: 'Daily gift', presentation: 'modal' }} />
+          <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         </Stack>
       </TodayProvider>
     </GestureHandlerRootView>
   );
+}
+
+function ReminderSync() {
+  useReminderSync();
+  return null;
 }
 
 const styles = StyleSheet.create({

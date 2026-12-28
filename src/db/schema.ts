@@ -57,8 +57,22 @@ export const inventory = sqliteTable('inventory', {
   y: real('y'),
 });
 
+/** A single row of user preferences. Reminder times are minutes after midnight. */
+export const settings = sqliteTable('settings', {
+  id: integer('id').primaryKey(),
+  morningReminder: integer('morning_reminder', { mode: 'boolean' }).notNull().default(false),
+  morningMinutes: integer('morning_minutes')
+    .notNull()
+    .default(8 * 60),
+  eveningReminder: integer('evening_reminder', { mode: 'boolean' }).notNull().default(false),
+  eveningMinutes: integer('evening_minutes')
+    .notNull()
+    .default(20 * 60),
+});
+
 export type Category = typeof categories.$inferSelect;
 export type Task = typeof tasks.$inferSelect;
 export type NewTask = typeof tasks.$inferInsert;
 export type TaskEvent = typeof taskEvents.$inferSelect;
 export type InventoryItem = typeof inventory.$inferSelect;
+export type Settings = typeof settings.$inferSelect;
