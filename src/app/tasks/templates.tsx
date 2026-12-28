@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { colors, spacing } from '@/components/theme';
@@ -11,6 +12,7 @@ export default function TemplatesScreen() {
   const today = useToday();
   const categories = useCategories();
   const activeTitles = new Set(useActiveTasks().map((task) => task.title));
+  const [openCategory, setOpenCategory] = useState<string | null>(null);
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -19,34 +21,45 @@ export default function TemplatesScreen() {
       {TEMPLATE_CATEGORIES.map((categoryName) => {
         const category = categories.find((c) => c.name === categoryName);
         if (!category) return null;
+        const templates = TASK_TEMPLATES.filter((t) => t.category === categoryName);
+        const open = openCategory === categoryName;
 
         return (
           <View key={categoryName} style={styles.section}>
-            <Text style={styles.sectionTitle}>{categoryName}</Text>
-            {TASK_TEMPLATES.filter((t) => t.category === categoryName).map((template) => {
-              const added = activeTitles.has(template.title);
-              const repeats = describeRecurrence(template.recurrence);
+            <Pressable
+              onPress={() => setOpenCategory(open ? null : categoryName)}
+              style={styles.sectionHeader}
+            >
+              <Text style={styles.sectionTitle}>{categoryName}</Text>
+              <Text style={styles.sectionCount}>
+                {templates.length} {open ? '▾' : '▸'}
+              </Text>
+            </Pressable>
+            {open &&
+              templates.map((template) => {
+                const added = activeTitles.has(template.title);
+                const repeats = describeRecurrence(template.recurrence);
 
-              return (
-                <View key={template.title} style={styles.row}>
-                  <View style={styles.text}>
-                    <Text style={styles.title}>{template.title}</Text>
-                    <Text style={styles.details}>
-                      {repeats} · {template.effort}
-                    </Text>
+                return (
+                  <View key={template.title} style={styles.row}>
+                    <View style={styles.text}>
+                      <Text style={styles.title}>{template.title}</Text>
+                      <Text style={styles.details}>
+                        {repeats} · {template.effort}
+                      </Text>
+                    </View>
+                    <Pressable
+                      onPress={() => createTaskFromTemplate(template, category.id, today)}
+                      disabled={added}
+                      style={[styles.add, added && styles.added]}
+                    >
+                      <Text style={[styles.addLabel, added && styles.addedLabel]}>
+                        {added ? 'Added ✓' : 'Add'}
+                      </Text>
+                    </Pressable>
                   </View>
-                  <Pressable
-                    onPress={() => createTaskFromTemplate(template, category.id, today)}
-                    disabled={added}
-                    style={[styles.add, added && styles.added]}
-                  >
-                    <Text style={[styles.addLabel, added && styles.addedLabel]}>
-                      {added ? 'Added ✓' : 'Add'}
-                    </Text>
-                  </Pressable>
-                </View>
-              );
-            })}
+                );
+              })}
           </View>
         );
       })}
@@ -66,6 +79,16 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: spacing.sm,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+  },
+  sectionCount: {
+    fontSize: 14,
+    color: colors.muted,
   },
   sectionTitle: {
     fontSize: 14,
