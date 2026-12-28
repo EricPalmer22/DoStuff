@@ -1,11 +1,23 @@
 import { Link } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, type PropsWithChildren } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { DAILY_GOAL_POINTS } from '@/config/balance';
 import { useGiftAvailable } from '@/hooks/use-collection';
 import { useProgress } from '@/hooks/use-progress';
 
-import { colors, spacing } from './theme';
+import { Card } from './card';
+import { PressableScale } from './pressable-scale';
+import { ProgressBar } from './progress-bar';
+import { colors, fonts, gradients, radius, spacing, type } from './theme';
 
 export function ProgressHeader() {
   const { todayPoints, streak, level } = useProgress();
@@ -13,37 +25,50 @@ export function ProgressHeader() {
   const giftAvailable = useGiftAvailable();
 
   return (
-    <View style={styles.card}>
+    <Card>
       <View style={styles.topRow}>
-        <Text style={[styles.streak, !streak.doneToday && styles.pending]}>
-          🔥 {streak.current} day streak
-        </Text>
-        <Text style={styles.freezes}>{'❄️'.repeat(streak.freezes)}</Text>
+        <View style={[styles.streak, streak.doneToday ? styles.streakLit : styles.streakPending]}>
+          <Text style={styles.flame}>🔥</Text>
+          <Text style={[styles.streakCount, !streak.doneToday && styles.pendingText]}>
+            {streak.current}
+          </Text>
+          <Text style={[styles.streakLabel, !streak.doneToday && styles.pendingText]}>
+            day streak
+          </Text>
+        </View>
+        {streak.freezes > 0 && (
+          <View style={styles.freezes}>
+            <Text style={styles.freezesLabel}>❄️ ×{streak.freezes}</Text>
+          </View>
+        )}
       </View>
       {!streak.doneToday && streak.current > 0 && (
         <Text style={styles.hint}>Finish any task today to keep it going.</Text>
       )}
 
       <Meter
-        label={goalHit ? 'Daily goal hit!' : 'Daily goal'}
+        label={goalHit ? '🎉 Daily goal hit!' : '🎯 Daily goal'}
         value={todayPoints}
         max={DAILY_GOAL_POINTS}
-        color={colors.success}
+        fill={goalHit ? gradients.gold : gradients.success}
       />
       {giftAvailable && (
         <Link href="/gift" asChild>
-          <Pressable style={styles.gift}>
-            <Text style={styles.giftLabel}>🎁 Open your daily gift</Text>
-          </Pressable>
+          <PressableScale style={styles.gift}>
+            <Wiggle>
+              <Text style={styles.giftEmoji}>🎁</Text>
+            </Wiggle>
+            <Text style={styles.giftLabel}>Open your daily gift</Text>
+          </PressableScale>
         </Link>
       )}
       <Meter
-        label={`Level ${level.level}`}
+        label={`⭐ Level ${level.level}`}
         value={level.xpIntoLevel}
         max={level.xpForNextLevel}
-        color={colors.primary}
+        fill={gradients.xp}
       />
-    </View>
+    </Card>
   );
 }
 
@@ -51,12 +76,10 @@ interface MeterProps {
   label: string;
   value: number;
   max: number;
-  color: string;
+  fill: string;
 }
 
-function Meter({ label, value, max, color }: MeterProps) {
-  const fraction = Math.min(1, value / max);
-
+function Meter({ label, value, max, fill }: MeterProps) {
   return (
     <View style={styles.meter}>
       <View style={styles.meterLabels}>
@@ -65,75 +88,125 @@ function Meter({ label, value, max, color }: MeterProps) {
           {value} / {max}
         </Text>
       </View>
-      <View style={styles.track}>
-        <View style={[styles.fill, { width: `${fraction * 100}%`, backgroundColor: color }]} />
-      </View>
+      <ProgressBar fraction={value / max} fill={fill} />
     </View>
   );
 }
 
+/** Gives its children a little shake every couple of seconds. */
+function Wiggle({ children }: PropsWithChildren) {
+  const angle = useSharedValue(0);
+
+  useEffect(() => {
+    angle.set(
+      withRepeat(
+        withDelay(
+          1500,
+          withSequence(
+            withTiming(-12, { duration: 80 }),
+            withTiming(12, { duration: 120 }),
+            withTiming(-8, { duration: 100 }),
+            withTiming(0, { duration: 80 }),
+          ),
+        ),
+        -1,
+      ),
+    );
+  }, [angle]);
+
+  const wiggleStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${angle.get()}deg` }] }));
+
+  return <Animated.View style={wiggleStyle}>{children}</Animated.View>;
+}
+
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
   topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   streak: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.text,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs + 2,
+    paddingVertical: spacing.xs + 2,
+    paddingLeft: spacing.md,
+    paddingRight: spacing.lg,
+    borderRadius: radius.pill,
   },
-  pending: {
-    opacity: 0.5,
+  streakLit: {
+    backgroundImage: gradients.streak,
+    boxShadow: '0 0 18px rgba(255, 46, 99, 0.5)',
+  },
+  streakPending: {
+    backgroundColor: colors.primarySoft,
+  },
+  flame: {
+    fontSize: 22,
+  },
+  streakCount: {
+    fontFamily: fonts.black,
+    fontSize: 24,
+    color: colors.onColor,
+  },
+  streakLabel: {
+    fontFamily: fonts.extrabold,
+    fontSize: 15,
+    color: colors.onColor,
+  },
+  pendingText: {
+    color: colors.muted,
   },
   freezes: {
-    fontSize: 18,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.freezeSoft,
+  },
+  freezesLabel: {
+    fontFamily: fonts.extrabold,
+    fontSize: 14,
+    color: colors.freeze,
   },
   hint: {
-    fontSize: 13,
+    ...type.caption,
     color: colors.overdue,
-    marginTop: -spacing.sm,
+    marginTop: -spacing.xs,
   },
   meter: {
-    gap: spacing.xs,
-  },
-  gift: {
-    backgroundColor: colors.success,
-    borderRadius: 8,
-    padding: spacing.sm,
-    alignItems: 'center',
-  },
-  giftLabel: {
-    color: '#FFFFFF',
-    fontWeight: '600',
+    gap: spacing.xs + 2,
   },
   meterLabels: {
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   meterLabel: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.muted,
+    fontFamily: fonts.extrabold,
+    fontSize: 14,
+    color: colors.text,
   },
   meterValue: {
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.muted,
   },
-  track: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.background,
-    overflow: 'hidden',
+  gift: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.md,
+    borderRadius: radius.md,
+    backgroundImage: gradients.gold,
+    boxShadow: `0 4px 0 ${colors.goldDark}`,
+    marginBottom: 4,
   },
-  fill: {
-    height: '100%',
-    borderRadius: 4,
+  giftEmoji: {
+    fontSize: 24,
+  },
+  giftLabel: {
+    fontFamily: fonts.black,
+    fontSize: 16,
+    color: colors.background,
   },
 });

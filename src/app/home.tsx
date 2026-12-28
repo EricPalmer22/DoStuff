@@ -1,26 +1,37 @@
 import { Link, Stack } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
+import { EmptyState } from '@/components/empty-state';
+import { CoinPill } from '@/components/coin-pill';
 import { HeaderButton } from '@/components/header-button';
+import { PressableScale } from '@/components/pressable-scale';
 import { Room } from '@/components/room';
-import { colors, spacing } from '@/components/theme';
+import { SectionHeader } from '@/components/section-header';
+import { colors, fonts, radius, shadows, spacing, type } from '@/components/theme';
 import { placeItem } from '@/db/inventory';
 import { catalogItem } from '@/game/catalog';
-import { SPECIES } from '@/game/companion';
+import { SPECIES, type Mood } from '@/game/companion';
 import { useCompanion } from '@/hooks/use-companion';
-import { useCoins, useInventory } from '@/hooks/use-inventory';
+import { useInventory } from '@/hooks/use-inventory';
 import { useToday } from '@/hooks/use-today';
+
+const MOOD_LABELS: Record<Mood, string> = {
+  thriving: '🤩 Thriving',
+  happy: '😊 Happy',
+  waiting: '🙂 Waiting',
+  mopey: '😔 Mopey',
+};
 
 export default function HomeScreen() {
   const today = useToday();
   const { companion, stage, mood, overdueChores } = useCompanion();
-  const coins = useCoins();
   const items = useInventory();
   const placedItems = items.filter((item) => item.x !== null);
   const storedItems = items.filter((item) => item.x === null);
 
   if (!companion) {
-    return <Text style={styles.empty}>Hatch your companion first.</Text>;
+    return <EmptyState emoji="🥚" title="No one home yet" message="Hatch your companion first." />;
   }
 
   return (
@@ -41,38 +52,54 @@ export default function HomeScreen() {
         }}
       />
 
-      <Text style={styles.coins}>🪙 {coins}</Text>
+      <View style={styles.statusRow}>
+        <View style={styles.chips}>
+          <Text style={styles.chip}>{stage.name}</Text>
+          <Text style={styles.chip}>{MOOD_LABELS[mood]}</Text>
+        </View>
+        <CoinPill />
+      </View>
 
-      <Room
-        creature={SPECIES[companion.species].stages[stage.index]}
-        happy={mood === 'thriving' || mood === 'happy'}
-        placedItems={placedItems}
-        overdueChores={overdueChores}
-        today={today}
-      />
+      <View style={styles.roomFrame}>
+        <Room
+          creature={SPECIES[companion.species].stages[stage.index]}
+          happy={mood === 'thriving' || mood === 'happy'}
+          placedItems={placedItems}
+          overdueChores={overdueChores}
+          today={today}
+        />
+      </View>
 
       <Text style={styles.hint}>
         Drag items to arrange them. Drag one below the room to put it away.
       </Text>
 
-      <ScrollView contentContainerStyle={styles.storage}>
-        <Text style={styles.sectionTitle}>Put away</Text>
+      <View style={styles.tray}>
+        <SectionHeader
+          title="Put away"
+          right={<Text style={styles.count}>{storedItems.length}</Text>}
+        />
         {storedItems.length === 0 ? (
-          <Text style={styles.hint}>Nothing in storage. Visit the shop to buy decor.</Text>
+          <Text style={styles.trayEmpty}>Nothing in storage. Visit the shop to buy decor.</Text>
         ) : (
-          <View style={styles.storedItems}>
-            {storedItems.map((item) => (
-              <Pressable
-                key={item.id}
-                onPress={() => placeItem(item.id, 0.5, 0.5)}
-                style={styles.storedItem}
-              >
-                <Text style={styles.storedEmoji}>{catalogItem(item.itemId)?.emoji ?? '❓'}</Text>
-              </Pressable>
-            ))}
-          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <View style={styles.storedItems}>
+              {storedItems.map((item) => (
+                <Animated.View key={item.id} entering={ZoomIn.springify()}>
+                  <PressableScale
+                    onPress={() => placeItem(item.id, 0.5, 0.5)}
+                    style={styles.storedItem}
+                  >
+                    <Text style={styles.storedEmoji}>
+                      {catalogItem(item.itemId)?.emoji ?? '❓'}
+                    </Text>
+                  </PressableScale>
+                </Animated.View>
+              ))}
+            </View>
+          </ScrollView>
         )}
-      </ScrollView>
+      </View>
     </View>
   );
 }
@@ -81,51 +108,77 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: spacing.lg,
+    paddingTop: spacing.sm,
     gap: spacing.md,
   },
   headerButtons: {
     flexDirection: 'row',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
-  coins: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.text,
-    textAlign: 'right',
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  chips: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  chip: {
+    ...type.caption,
+    fontFamily: fonts.bold,
+    color: colors.primary,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.pill,
+    paddingVertical: spacing.xs + 2,
+    paddingHorizontal: spacing.md,
+    overflow: 'hidden',
+  },
+  roomFrame: {
+    padding: spacing.sm,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    ...shadows.raised,
   },
   hint: {
-    fontSize: 13,
+    ...type.caption,
     color: colors.muted,
     textAlign: 'center',
   },
-  storage: {
+  tray: {
     gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceAlt,
   },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '600',
+  count: {
+    ...type.label,
+    color: colors.primary,
+  },
+  trayEmpty: {
+    ...type.caption,
     color: colors.muted,
-    textTransform: 'uppercase',
+    textAlign: 'center',
+    paddingVertical: spacing.sm,
   },
   storedItems: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: spacing.sm,
+    paddingVertical: spacing.xs,
   },
   storedItem: {
-    width: 56,
-    height: 56,
-    borderRadius: 10,
+    width: 60,
+    height: 60,
+    borderRadius: radius.md,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
+    ...shadows.card,
   },
   storedEmoji: {
-    fontSize: 32,
-  },
-  empty: {
-    textAlign: 'center',
-    color: colors.muted,
-    marginTop: spacing.xl,
+    fontSize: 34,
   },
 });

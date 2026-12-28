@@ -1,9 +1,13 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { format } from 'date-fns';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
+import { Button } from '@/components/button';
+import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
-import { colors, spacing } from '@/components/theme';
+import { PressableScale } from '@/components/pressable-scale';
+import { SectionHeader } from '@/components/section-header';
+import { colors, fonts, radius, spacing, type } from '@/components/theme';
 import { exportBackup, importBackup } from '@/db/backup';
 import { updateSettings } from '@/db/settings';
 import type { VibrationSetting } from '@/game/milestones';
@@ -72,63 +76,91 @@ export default function SettingsScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.sectionTitle}>Notifications</Text>
-      <View style={styles.card}>
-        <ReminderRow
-          title="Morning plan"
-          description="What's due today, if anything is."
-          enabled={settings.morningReminder}
-          minutes={settings.morningMinutes}
-          onToggle={(enabled) => toggleReminder('morningReminder', enabled)}
-          onChangeTime={(minutes) => updateSettings({ morningMinutes: minutes })}
-        />
-        <View style={styles.divider} />
-        <ReminderRow
-          title="Streak reminder"
-          description="Only on days you haven't finished anything yet."
-          enabled={settings.eveningReminder}
-          minutes={settings.eveningMinutes}
-          onToggle={(enabled) => toggleReminder('eveningReminder', enabled)}
-          onChangeTime={(minutes) => updateSettings({ eveningMinutes: minutes })}
-        />
+    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
+      <View style={styles.section}>
+        <SectionHeader title="Notifications" />
+        <Card>
+          <ReminderRow
+            icon="☀️"
+            tint={colors.goldSoft}
+            title="Morning plan"
+            description="What's due today, if anything is."
+            enabled={settings.morningReminder}
+            minutes={settings.morningMinutes}
+            onToggle={(enabled) => toggleReminder('morningReminder', enabled)}
+            onChangeTime={(minutes) => updateSettings({ morningMinutes: minutes })}
+          />
+          <View style={styles.divider} />
+          <ReminderRow
+            icon="🔥"
+            tint={colors.overdueSoft}
+            title="Streak reminder"
+            description="Only on days you haven't finished anything yet."
+            enabled={settings.eveningReminder}
+            minutes={settings.eveningMinutes}
+            onToggle={(enabled) => toggleReminder('eveningReminder', enabled)}
+            onChangeTime={(minutes) => updateSettings({ eveningMinutes: minutes })}
+          />
+        </Card>
       </View>
 
-      <Text style={styles.sectionTitle}>Vibration</Text>
-      <View style={styles.card}>
-        <View style={styles.chips}>
-          {VIBRATION_OPTIONS.map((option) => (
-            <Chip
-              key={option.value}
-              label={option.label}
-              selected={settings.vibration === option.value}
-              onPress={() => chooseVibration(option.value)}
-            />
-          ))}
-        </View>
-        <Text style={styles.description}>
-          {VIBRATION_OPTIONS.find((option) => option.value === settings.vibration)?.description}
-        </Text>
+      <View style={styles.section}>
+        <SectionHeader title="Vibration" />
+        <Card>
+          <View style={styles.row}>
+            <RowIcon icon="📳" tint={colors.primarySoft} />
+            <View style={styles.rowText}>
+              <Text style={styles.title}>Haptics</Text>
+              <Text style={styles.caption}>Tap an option to feel it.</Text>
+            </View>
+          </View>
+          <View style={styles.chips}>
+            {VIBRATION_OPTIONS.map((option) => (
+              <Chip
+                key={option.value}
+                label={option.label}
+                selected={settings.vibration === option.value}
+                onPress={() => chooseVibration(option.value)}
+              />
+            ))}
+          </View>
+          <Text style={styles.caption}>
+            {VIBRATION_OPTIONS.find((option) => option.value === settings.vibration)?.description}
+          </Text>
+        </Card>
       </View>
 
-      <Text style={styles.sectionTitle}>Backup</Text>
-      <View style={styles.card}>
-        <Text style={styles.description}>
-          Your data lives only on this phone. Save a backup to Drive, email or anywhere else to keep
-          it safe.
-        </Text>
-        <Pressable onPress={() => shareBackupFile(exportBackup(), today)} style={styles.button}>
-          <Text style={styles.buttonLabel}>Export backup</Text>
-        </Pressable>
-        <Pressable onPress={confirmRestore} style={[styles.button, styles.secondaryButton]}>
-          <Text style={[styles.buttonLabel, styles.secondaryLabel]}>Restore from backup</Text>
-        </Pressable>
+      <View style={styles.section}>
+        <SectionHeader title="Backup" />
+        <Card>
+          <View style={styles.row}>
+            <RowIcon icon="💾" tint={colors.successSoft} />
+            <View style={styles.rowText}>
+              <Text style={styles.title}>Keep your progress safe</Text>
+              <Text style={styles.caption}>
+                Your data lives only on this phone. Save a backup to Drive, email or anywhere else.
+              </Text>
+            </View>
+          </View>
+          <Button label="Export backup" onPress={() => shareBackupFile(exportBackup(), today)} />
+          <Button label="Restore from backup" variant="secondary" onPress={confirmRestore} />
+        </Card>
       </View>
     </ScrollView>
   );
 }
 
+function RowIcon({ icon, tint }: { icon: string; tint: string }) {
+  return (
+    <View style={[styles.icon, { backgroundColor: tint }]}>
+      <Text style={styles.iconText}>{icon}</Text>
+    </View>
+  );
+}
+
 interface ReminderRowProps {
+  icon: string;
+  tint: string;
   title: string;
   description: string;
   enabled: boolean;
@@ -138,6 +170,8 @@ interface ReminderRowProps {
 }
 
 function ReminderRow({
+  icon,
+  tint,
   title,
   description,
   enabled,
@@ -158,88 +192,98 @@ function ReminderRow({
   }
 
   return (
-    <View style={styles.reminder}>
-      <View style={styles.reminderText}>
+    <View style={styles.row}>
+      <RowIcon icon={icon} tint={tint} />
+      <View style={styles.rowText}>
         <Text style={styles.title}>{title}</Text>
-        <Text style={styles.description}>{description}</Text>
-        <Pressable onPress={pickTime} disabled={!enabled} hitSlop={spacing.sm}>
+        <Text style={styles.caption}>{description}</Text>
+        <PressableScale
+          onPress={pickTime}
+          disabled={!enabled}
+          hitSlop={spacing.sm}
+          style={[styles.timePill, !enabled && styles.timePillDisabled]}
+        >
           <Text style={[styles.time, !enabled && styles.timeDisabled]}>
-            {format(time, 'h:mm a')}
+            ⏰ {format(time, 'h:mm a')}
           </Text>
-        </Pressable>
+        </PressableScale>
       </View>
-      <Switch value={enabled} onValueChange={onToggle} />
+      <Switch
+        value={enabled}
+        onValueChange={onToggle}
+        trackColor={{ false: colors.border, true: colors.primary }}
+        thumbColor={colors.surface}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    backgroundColor: colors.background,
+  },
   container: {
     padding: spacing.lg,
-    gap: spacing.sm,
+    paddingBottom: spacing.xxl,
+    gap: spacing.xl,
   },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.muted,
-    textTransform: 'uppercase',
-    marginTop: spacing.md,
-  },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
-  chips: {
-    flexDirection: 'row',
+  section: {
     gap: spacing.sm,
   },
   divider: {
     height: 1,
+    marginLeft: 44 + spacing.md,
     backgroundColor: colors.border,
   },
-  reminder: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
   },
-  reminderText: {
+  rowText: {
     flex: 1,
     gap: 2,
   },
+  icon: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconText: {
+    fontSize: 22,
+  },
   title: {
-    fontSize: 16,
+    ...type.heading,
     color: colors.text,
   },
-  description: {
-    fontSize: 13,
+  caption: {
+    ...type.caption,
     color: colors.muted,
   },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  timePill: {
+    alignSelf: 'flex-start',
+    marginTop: spacing.sm,
+    paddingVertical: spacing.xs + 2,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primarySoft,
+  },
+  timePillDisabled: {
+    backgroundColor: colors.surfaceAlt,
+  },
   time: {
-    fontSize: 15,
-    fontWeight: '600',
+    fontFamily: fonts.extrabold,
+    fontSize: 14,
     color: colors.primary,
-    marginTop: spacing.xs,
   },
   timeDisabled: {
     color: colors.muted,
-  },
-  button: {
-    backgroundColor: colors.primary,
-    borderRadius: 8,
-    padding: spacing.md,
-    alignItems: 'center',
-  },
-  buttonLabel: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  secondaryButton: {
-    backgroundColor: colors.background,
-  },
-  secondaryLabel: {
-    color: colors.danger,
   },
 });

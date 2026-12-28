@@ -1,13 +1,25 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { colors, spacing } from '@/components/theme';
+import { Card } from '@/components/card';
+import { SectionHeader } from '@/components/section-header';
+import {
+  categoryColor,
+  colors,
+  fonts,
+  gradients,
+  radius,
+  shadows,
+  spacing,
+  type,
+} from '@/components/theme';
 import { buildHeatmap, type HeatmapDay } from '@/domain/heatmap';
 import { useCompletedByCategory } from '@/hooks/use-collection';
 import { useProgress } from '@/hooks/use-progress';
 import { useToday } from '@/hooks/use-today';
 
 const WEEKS_SHOWN = 16;
-const INTENSITY_COLORS = ['#E8EBEF', '#C6E6CF', '#8FD0A2', '#3BA55D', '#1F7A3E'];
+const INTENSITY_COLORS = ['#1D1530', '#3A1A5E', '#6A1FB0', '#B44CFF', '#F07BFF'];
 
 export default function StatsScreen() {
   const today = useToday();
@@ -17,48 +29,101 @@ export default function StatsScreen() {
   const mostInCategory = Math.max(1, ...completedByCategory.values());
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.tiles}>
-        <StatTile label="Current streak" value={`🔥 ${streak.current}`} />
-        <StatTile label="Longest streak" value={`${streak.longest}`} />
-        <StatTile label="Tasks done" value={`${completedCount}`} />
-        <StatTile label={`Level ${level.level}`} value={`${xp} XP`} />
-      </View>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
+      <Animated.View entering={FadeInDown.springify()} style={styles.tiles}>
+        <StatTile
+          emoji="🔥"
+          label="Current streak"
+          value={`${streak.current}`}
+          gradient={gradients.streak}
+        />
+        <StatTile
+          emoji="🏆"
+          label="Longest streak"
+          value={`${streak.longest}`}
+          gradient={gradients.gold}
+        />
+        <StatTile
+          emoji="✅"
+          label="Tasks done"
+          value={`${completedCount}`}
+          gradient={gradients.success}
+        />
+        <StatTile
+          emoji="⭐"
+          label={`Level ${level.level}`}
+          value={`${xp} XP`}
+          gradient={gradients.hero}
+        />
+      </Animated.View>
 
-      <Text style={styles.sectionTitle}>Last {WEEKS_SHOWN} weeks</Text>
-      <View style={styles.card}>
-        <View style={styles.heatmap}>
-          {weeks.map((week) => (
-            <View key={week[0].day} style={styles.week}>
-              {week.map((day) => (
-                <HeatmapCell key={day.day} day={day} />
-              ))}
+      <Animated.View entering={FadeInDown.delay(100).springify()} style={styles.section}>
+        <SectionHeader title={`Last ${WEEKS_SHOWN} weeks`} />
+        <Card>
+          <View style={styles.heatmap}>
+            {weeks.map((week) => (
+              <View key={week[0].day} style={styles.week}>
+                {week.map((day) => (
+                  <HeatmapCell key={day.day} day={day} />
+                ))}
+              </View>
+            ))}
+          </View>
+          <View style={styles.legend}>
+            <Text style={styles.legendText}>Less</Text>
+            {INTENSITY_COLORS.map((color) => (
+              <View key={color} style={[styles.legendCell, { backgroundColor: color }]} />
+            ))}
+            <Text style={styles.legendText}>Goal</Text>
+            <View style={styles.legendSpacer} />
+            <View style={[styles.legendCell, styles.frozenCell]} />
+            <Text style={styles.legendText}>Freeze</Text>
+          </View>
+        </Card>
+      </Animated.View>
+
+      <Animated.View entering={FadeInDown.delay(200).springify()} style={styles.section}>
+        <SectionHeader title="By category" />
+        <Card>
+          {completedByCategory.size === 0 && (
+            <Text style={styles.empty}>Nothing done yet. Your first task will show up here!</Text>
+          )}
+          {[...completedByCategory].map(([category, completed]) => (
+            <View key={category} style={styles.categoryRow}>
+              <Text style={styles.categoryName} numberOfLines={1}>
+                {category}
+              </Text>
+              <View style={styles.barTrack}>
+                <View
+                  style={[
+                    styles.bar,
+                    {
+                      width: `${(completed / mostInCategory) * 100}%`,
+                      backgroundColor: categoryColor(category),
+                    },
+                  ]}
+                />
+              </View>
+              <Text style={styles.categoryCount}>{completed}</Text>
             </View>
           ))}
-        </View>
-        <Text style={styles.legend}>Darker = closer to your daily goal · ❄️ = streak freeze</Text>
-      </View>
-
-      <Text style={styles.sectionTitle}>By category</Text>
-      <View style={styles.card}>
-        {completedByCategory.size === 0 && <Text style={styles.legend}>Nothing done yet.</Text>}
-        {[...completedByCategory].map(([category, completed]) => (
-          <View key={category} style={styles.categoryRow}>
-            <Text style={styles.categoryName}>{category}</Text>
-            <View style={styles.barTrack}>
-              <View style={[styles.bar, { width: `${(completed / mostInCategory) * 100}%` }]} />
-            </View>
-            <Text style={styles.categoryCount}>{completed}</Text>
-          </View>
-        ))}
-      </View>
+        </Card>
+      </Animated.View>
     </ScrollView>
   );
 }
 
-function StatTile({ label, value }: { label: string; value: string }) {
+interface StatTileProps {
+  emoji: string;
+  label: string;
+  value: string;
+  gradient: string;
+}
+
+function StatTile({ emoji, label, value, gradient }: StatTileProps) {
   return (
-    <View style={styles.tile}>
+    <View style={[styles.tile, { backgroundImage: gradient }]}>
+      <Text style={styles.tileEmoji}>{emoji}</Text>
       <Text style={styles.tileValue}>{value}</Text>
       <Text style={styles.tileLabel}>{label}</Text>
     </View>
@@ -66,7 +131,7 @@ function StatTile({ label, value }: { label: string; value: string }) {
 }
 
 function HeatmapCell({ day }: { day: HeatmapDay }) {
-  if (day.future) return <View style={[styles.cell, styles.futureCell]} />;
+  if (day.future) return <View style={styles.cell} />;
   if (day.frozen) {
     return (
       <View style={[styles.cell, styles.frozenCell]}>
@@ -78,70 +143,90 @@ function HeatmapCell({ day }: { day: HeatmapDay }) {
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    backgroundColor: colors.background,
+  },
   container: {
     padding: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.xl,
+  },
+  section: {
     gap: spacing.sm,
   },
   tiles: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
+    gap: spacing.md,
   },
   tile: {
-    flexBasis: '48%',
+    flexBasis: '46%',
     flexGrow: 1,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: spacing.md,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    gap: 2,
+    ...shadows.raised,
+  },
+  tileEmoji: {
+    fontSize: 26,
+    marginBottom: spacing.xs,
   },
   tileValue: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: colors.text,
+    ...type.display,
+    fontSize: 28,
+    lineHeight: 34,
+    color: colors.onColor,
   },
   tileLabel: {
-    fontSize: 13,
-    color: colors.muted,
-  },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.muted,
-    textTransform: 'uppercase',
-    marginTop: spacing.md,
-  },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: spacing.lg,
-    gap: spacing.md,
+    ...type.caption,
+    fontFamily: fonts.bold,
+    color: colors.onColor,
+    opacity: 0.9,
   },
   heatmap: {
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   week: {
-    gap: 3,
+    gap: 4,
   },
   cell: {
     width: 16,
     height: 16,
-    borderRadius: 3,
-  },
-  futureCell: {
-    backgroundColor: 'transparent',
+    borderRadius: 5,
   },
   frozenCell: {
-    backgroundColor: '#D6ECFA',
+    backgroundColor: colors.freezeSoft,
+    borderWidth: 1,
+    borderColor: '#2B6B8A',
     alignItems: 'center',
     justifyContent: 'center',
   },
   frozenIcon: {
-    fontSize: 9,
+    fontSize: 8,
   },
   legend: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  legendCell: {
+    width: 12,
+    height: 12,
+    borderRadius: 4,
+  },
+  legendSpacer: {
+    flex: 1,
+  },
+  legendText: {
+    ...type.caption,
     fontSize: 12,
     color: colors.muted,
+  },
+  empty: {
+    ...type.body,
+    color: colors.muted,
+    textAlign: 'center',
   },
   categoryRow: {
     flexDirection: 'row',
@@ -149,26 +234,27 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   categoryName: {
-    width: 80,
-    fontSize: 14,
+    ...type.body,
+    fontFamily: fonts.bold,
+    width: 90,
     color: colors.text,
   },
   barTrack: {
     flex: 1,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: colors.background,
+    height: 14,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primarySoft,
     overflow: 'hidden',
   },
   bar: {
     height: '100%',
-    borderRadius: 5,
-    backgroundColor: colors.primary,
+    borderRadius: radius.pill,
   },
   categoryCount: {
-    width: 32,
+    ...type.heading,
+    fontFamily: fonts.extrabold,
+    width: 36,
     textAlign: 'right',
-    fontSize: 14,
-    color: colors.muted,
+    color: colors.text,
   },
 });

@@ -1,7 +1,20 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { colors, spacing } from '@/components/theme';
+import { EmptyState } from '@/components/empty-state';
+import { PressableScale } from '@/components/pressable-scale';
+import { SectionHeader } from '@/components/section-header';
+import {
+  categoryColor,
+  colors,
+  effortColors,
+  fonts,
+  radius,
+  shadows,
+  spacing,
+  type,
+} from '@/components/theme';
 import { describeDueDay, describeRecurrence } from '@/domain/describe';
 import { useActiveTasks, useCategories } from '@/hooks/use-tasks';
 import { useToday } from '@/hooks/use-today';
@@ -13,28 +26,50 @@ export default function AllTasksScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      {tasks.length === 0 && <Text style={styles.empty}>No tasks yet.</Text>}
-      {categories.map((category) => {
+      {tasks.length === 0 && (
+        <EmptyState
+          emoji="📝"
+          title="No tasks yet"
+          message="Add a task or pick one from the templates to get started."
+        />
+      )}
+      {categories.map((category, index) => {
         const categoryTasks = tasks.filter((task) => task.categoryId === category.id);
         if (categoryTasks.length === 0) return null;
+        const tint = categoryColor(category.name);
 
         return (
-          <View key={category.id} style={styles.section}>
-            <Text style={styles.sectionTitle}>{category.name}</Text>
+          <Animated.View
+            key={category.id}
+            entering={FadeInDown.delay(index * 60)}
+            style={styles.section}
+          >
+            <SectionHeader
+              title={category.name}
+              right={
+                <View style={[styles.count, { backgroundColor: `${tint}22` }]}>
+                  <Text style={[styles.countLabel, { color: tint }]}>{categoryTasks.length}</Text>
+                </View>
+              }
+            />
             {categoryTasks.map((task) => (
-              <Pressable
+              <PressableScale
                 key={task.id}
-                style={styles.row}
+                style={[styles.row, { borderLeftColor: tint }]}
                 onPress={() => router.push(`/tasks/${task.id}`)}
               >
-                <Text style={styles.title}>{task.title}</Text>
-                <Text style={styles.details}>
-                  {describeRecurrence(task.recurrence)}
-                  {task.nextDueDay ? ` · next ${describeDueDay(task.nextDueDay, today)}` : ''}
-                </Text>
-              </Pressable>
+                <View style={styles.text}>
+                  <Text style={styles.title}>{task.title}</Text>
+                  <Text style={styles.details}>
+                    {describeRecurrence(task.recurrence)}
+                    {task.nextDueDay ? ` · next ${describeDueDay(task.nextDueDay, today)}` : ''}
+                  </Text>
+                </View>
+                <View style={[styles.effortDot, { backgroundColor: effortColors[task.effort] }]} />
+                <Text style={styles.chevron}>›</Text>
+              </PressableScale>
             ))}
-          </View>
+          </Animated.View>
         );
       })}
     </ScrollView>
@@ -49,28 +84,48 @@ const styles = StyleSheet.create({
   section: {
     gap: spacing.sm,
   },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.muted,
-    textTransform: 'uppercase',
+  count: {
+    minWidth: 24,
+    alignItems: 'center',
+    borderRadius: radius.pill,
+    paddingVertical: 1,
+    paddingHorizontal: spacing.sm,
+  },
+  countLabel: {
+    fontFamily: fonts.extrabold,
+    fontSize: 12,
   },
   row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
     backgroundColor: colors.surface,
-    borderRadius: 10,
-    padding: spacing.md,
+    borderRadius: radius.md,
+    borderLeftWidth: 5,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    ...shadows.card,
+  },
+  text: {
+    flex: 1,
+    gap: 2,
   },
   title: {
-    fontSize: 16,
+    ...type.body,
     color: colors.text,
   },
   details: {
-    fontSize: 13,
+    ...type.caption,
     color: colors.muted,
   },
-  empty: {
-    textAlign: 'center',
-    color: colors.muted,
-    marginTop: spacing.xl,
+  effortDot: {
+    width: 10,
+    height: 10,
+    borderRadius: radius.pill,
+  },
+  chevron: {
+    fontFamily: fonts.black,
+    fontSize: 22,
+    color: colors.border,
   },
 });

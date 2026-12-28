@@ -1,11 +1,16 @@
-import { Link, Redirect, Stack } from 'expo-router';
+import { Link, Redirect, router, Stack } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CompanionCard } from '@/components/companion-card';
+import { EmptyState } from '@/components/empty-state';
 import { HeaderButton } from '@/components/header-button';
+import { PressableScale } from '@/components/pressable-scale';
 import { ProgressHeader } from '@/components/progress-header';
+import { SectionHeader } from '@/components/section-header';
 import { TaskRow } from '@/components/task-row';
-import { colors, spacing } from '@/components/theme';
+import { colors, fonts, gradients, radius, shadows, spacing } from '@/components/theme';
 import type { Task } from '@/db/schema';
 import { groupTasksForToday } from '@/domain/today';
 import { useSettings } from '@/hooks/use-settings';
@@ -14,6 +19,7 @@ import { useAdvanceDay, useToday } from '@/hooks/use-today';
 import { useWeekCompletions } from '@/hooks/use-week-completions';
 
 export default function TodayScreen() {
+  const insets = useSafeAreaInsets();
   const today = useToday();
   const advanceDay = useAdvanceDay();
   const tasks = useActiveTasks();
@@ -23,27 +29,40 @@ export default function TodayScreen() {
   const groups = groupTasksForToday(tasks, today);
   const nothingDue = groups.overdue.length === 0 && groups.dueToday.length === 0;
 
-  const renderSection = (title: string, sectionTasks: Task[]) =>
+  const renderSection = (title: string, accent: string, sectionTasks: Task[]) =>
     sectionTasks.length > 0 && (
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>{title}</Text>
-        {sectionTasks.map((task) => (
-          <TaskRow
+      <Animated.View layout={LinearTransition} style={styles.section}>
+        <SectionHeader
+          title={title}
+          right={
+            <View style={[styles.count, { backgroundColor: accent }]}>
+              <Text style={styles.countLabel}>{sectionTasks.length}</Text>
+            </View>
+          }
+        />
+        {sectionTasks.map((task, index) => (
+          <Animated.View
             key={task.id}
-            task={task}
-            category={categories.find((c) => c.id === task.categoryId)}
-            today={today}
-            timesDoneThisWeek={weekCompletions.get(task.id) ?? 0}
-          />
+            entering={FadeInDown.delay(index * 40)}
+            exiting={FadeOut.duration(150)}
+            layout={LinearTransition}
+          >
+            <TaskRow
+              task={task}
+              category={categories.find((c) => c.id === task.categoryId)}
+              today={today}
+              timesDoneThisWeek={weekCompletions.get(task.id) ?? 0}
+            />
+          </Animated.View>
         ))}
-      </View>
+      </Animated.View>
     );
 
   if (!settings) return null;
   if (!settings.onboarded) return <Redirect href="/welcome" />;
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <View style={styles.screen}>
       <Stack.Screen
         options={{
           headerRight: () => (
@@ -55,9 +74,6 @@ export default function TodayScreen() {
               <Link href="/tasks" asChild>
                 <HeaderButton label="All" />
               </Link>
-              <Link href="/tasks/new" asChild>
-                <HeaderButton label="+ New" />
-              </Link>
               <Link href="/settings" asChild>
                 <HeaderButton label="⚙️" />
               </Link>
@@ -66,38 +82,77 @@ export default function TodayScreen() {
         }}
       />
 
-      <CompanionCard />
-      <ProgressHeader />
-      {nothingDue && <Text style={styles.empty}>Nothing due today.</Text>}
-      {renderSection('Overdue', groups.overdue)}
-      {renderSection('Today', groups.dueToday)}
-      {renderSection('Coming up', groups.upcoming)}
-      {renderSection('Anytime', groups.anytime)}
-    </ScrollView>
+      <ScrollView contentContainerStyle={[styles.container, { paddingBottom: insets.bottom + 96 }]}>
+        <Animated.View entering={FadeInDown.springify()}>
+          <CompanionCard />
+        </Animated.View>
+        <Animated.View entering={FadeInDown.delay(80).springify()}>
+          <ProgressHeader />
+        </Animated.View>
+        {nothingDue && (
+          <EmptyState
+            emoji="🌤️"
+            title="All clear for today!"
+            message="Nothing is due. Enjoy the breather, or get ahead on something below."
+          />
+        )}
+        {renderSection('⏰ Overdue', colors.overdue, groups.overdue)}
+        {renderSection('☀️ Today', colors.primary, groups.dueToday)}
+        {renderSection('📅 Coming up', colors.muted, groups.upcoming)}
+        {renderSection('✨ Anytime', colors.epic, groups.anytime)}
+      </ScrollView>
+
+      <PressableScale
+        onPress={() => router.push('/tasks/new')}
+        style={[styles.fab, { bottom: insets.bottom + spacing.lg }]}
+        accessibilityLabel="New task"
+      >
+        <Text style={styles.fabLabel}>＋ New task</Text>
+      </PressableScale>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
   container: {
     padding: spacing.lg,
     gap: spacing.xl,
   },
   section: {
-    gap: spacing.sm,
+    gap: spacing.sm + 2,
   },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.muted,
-    textTransform: 'uppercase',
+  count: {
+    minWidth: 24,
+    height: 24,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  empty: {
-    textAlign: 'center',
-    color: colors.muted,
-    marginTop: spacing.xl,
+  countLabel: {
+    fontFamily: fonts.black,
+    fontSize: 13,
+    color: colors.onColor,
   },
   headerButtons: {
     flexDirection: 'row',
-    gap: spacing.md,
+    gap: spacing.sm,
+  },
+  fab: {
+    position: 'absolute',
+    right: spacing.lg,
+    paddingVertical: spacing.md + 2,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+    backgroundImage: gradients.hero,
+    ...shadows.raised,
+  },
+  fabLabel: {
+    fontFamily: fonts.black,
+    fontSize: 17,
+    color: colors.onColor,
   },
 });

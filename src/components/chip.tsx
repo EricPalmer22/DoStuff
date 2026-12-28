@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
-import { colors, spacing } from './theme';
+import { PressableScale } from './pressable-scale';
+import { colors, fonts, radius, spacing } from './theme';
 
 interface ChipProps {
   label: string;
@@ -10,29 +11,32 @@ interface ChipProps {
 
 export function Chip({ label, selected, onPress }: ChipProps) {
   return (
-    <Pressable onPress={onPress} style={[styles.chip, selected && styles.selected]}>
+    <PressableScale onPress={onPress} style={[styles.chip, selected && styles.selected]}>
       <Text style={[styles.label, selected && styles.selectedLabel]}>{label}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   chip: {
-    paddingVertical: 6,
-    paddingHorizontal: spacing.md,
-    borderRadius: 16,
-    borderWidth: 1,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md + 2,
+    borderRadius: radius.pill,
+    borderWidth: 2,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   selected: {
     backgroundColor: colors.primary,
     borderColor: colors.primary,
+    boxShadow: `0 3px 0 ${colors.primaryDark}`,
   },
   label: {
+    fontFamily: fonts.bold,
+    fontSize: 14,
     color: colors.text,
   },
   selectedLabel: {
-    color: '#FFFFFF',
+    color: colors.onColor,
   },
 });

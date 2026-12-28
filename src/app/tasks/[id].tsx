@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
+import { PressableScale } from '@/components/pressable-scale';
 import { TaskForm } from '@/components/task-form';
-import { colors, spacing } from '@/components/theme';
+import { colors, fonts, radius, spacing } from '@/components/theme';
 import { archiveTask, updateTask } from '@/db/tasks';
 import { useCategories, useTask } from '@/hooks/use-tasks';
 import { useToday } from '@/hooks/use-today';
@@ -40,9 +41,11 @@ export default function EditTaskScreen() {
           router.back();
         }}
       />
-      <Pressable onPress={confirmDelete} style={styles.delete}>
-        <Text style={styles.deleteLabel}>Delete task</Text>
-      </Pressable>
+      <View style={styles.footer}>
+        <PressableScale onPress={confirmDelete} style={styles.delete}>
+          <Text style={styles.deleteLabel}>🗑️ Delete task</Text>
+        </PressableScale>
+      </View>
     </View>
   );
 }
@@ -51,12 +54,22 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  footer: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.lg,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
   delete: {
-    padding: spacing.lg,
     alignItems: 'center',
+    paddingVertical: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.dangerSoft,
   },
   deleteLabel: {
-    color: colors.danger,
-    fontSize: 16,
+    fontFamily: fonts.extrabold,
+    fontSize: 15,
+    color: colors.dangerDark,
   },
 });

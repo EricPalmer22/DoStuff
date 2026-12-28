@@ -1,13 +1,14 @@
-import { Link } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Link, router } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { SPECIES, type Mood } from '@/game/companion';
 import { useCompanion } from '@/hooks/use-companion';
 import { useCoins } from '@/hooks/use-inventory';
 
 import { Bouncing } from './bouncing';
-
-import { colors, spacing } from './theme';
+import { Button } from './button';
+import { PressableScale } from './pressable-scale';
+import { colors, fonts, gradients, radius, shadows, spacing, type } from './theme';
 
 const MOOD_EMOJI: Record<Mood, string> = {
   thriving: '💖',
@@ -23,15 +24,19 @@ export function CompanionCard() {
   if (!companion) {
     return (
       <View style={styles.card}>
-        <Text style={styles.creature}>🥚</Text>
+        <Bouncing active={canHatch} style={styles.halo}>
+          <Text style={styles.creature}>🥚</Text>
+        </Bouncing>
         {canHatch ? (
-          <Link href="/hatch" asChild>
-            <Pressable style={styles.hatchButton}>
-              <Text style={styles.hatchLabel}>Your egg is hatching!</Text>
-            </Pressable>
-          </Link>
+          <Button
+            label="Your egg is hatching! 🐣"
+            variant="gold"
+            onPress={() => router.push('/hatch')}
+          />
         ) : (
-          <Text style={styles.message}>Finish your first task to hatch this egg.</Text>
+          <View style={styles.bubble}>
+            <Text style={styles.message}>Finish your first task to hatch this egg.</Text>
+          </View>
         )}
       </View>
     );
@@ -46,76 +51,135 @@ export function CompanionCard() {
 
   return (
     <Link href="/home" asChild>
-      <Pressable style={styles.card}>
-        <View style={styles.creatureRow}>
-          <Bouncing active={mood === 'thriving' || mood === 'happy'}>
+      <PressableScale style={styles.card}>
+        <View>
+          <Bouncing active={mood === 'thriving' || mood === 'happy'} style={styles.halo}>
             <Text style={styles.creature}>{SPECIES[companion.species].stages[stage.index]}</Text>
           </Bouncing>
-          <Text style={styles.moodBubble}>{MOOD_EMOJI[mood]}</Text>
+          <View style={styles.moodBadge}>
+            <Text style={styles.moodEmoji}>{MOOD_EMOJI[mood]}</Text>
+          </View>
         </View>
-        <Text style={styles.name}>{companion.name}</Text>
-        <Text style={styles.stage}>
-          {stage.name} · Lv {level}
-          {stage.nextStageLevel && ` · grows at Lv ${stage.nextStageLevel}`}
-        </Text>
-        <Text style={[styles.message, mood === 'mopey' && styles.mopey]}>{moodMessages[mood]}</Text>
-        <Text style={styles.visit}>🪙 {coins} · Visit home ›</Text>
-      </Pressable>
+
+        <View style={styles.identity}>
+          <Text style={styles.name}>{companion.name}</Text>
+          <View style={styles.stagePill}>
+            <Text style={styles.stage}>
+              {stage.name} · Lv {level}
+            </Text>
+          </View>
+          {stage.nextStageLevel && (
+            <Text style={styles.grows}>Grows at Lv {stage.nextStageLevel}</Text>
+          )}
+        </View>
+
+        <View style={styles.bubble}>
+          <Text style={[styles.message, mood === 'mopey' && styles.mopey]}>
+            {moodMessages[mood]}
+          </Text>
+        </View>
+
+        <View style={styles.footer}>
+          <View style={styles.footerPill}>
+            <Text style={styles.footerLabel}>🪙 {coins}</Text>
+          </View>
+          <View style={styles.footerPill}>
+            <Text style={styles.footerLabel}>Visit home ›</Text>
+          </View>
+        </View>
+      </PressableScale>
     </Link>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
+    backgroundImage: gradients.hero,
+    borderRadius: radius.xl,
+    padding: spacing.xl,
+    alignItems: 'center',
+    gap: spacing.md,
+    ...shadows.raised,
+  },
+  halo: {
+    width: 136,
+    height: 136,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    borderWidth: 3,
+    borderColor: 'rgba(255, 255, 255, 0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  creature: {
+    fontSize: 80,
+    lineHeight: 96,
+  },
+  moodBadge: {
+    position: 'absolute',
+    top: 0,
+    right: -4,
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
     backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: spacing.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadows.card,
+  },
+  moodEmoji: {
+    fontSize: 22,
+  },
+  identity: {
     alignItems: 'center',
     gap: spacing.xs,
   },
-  creatureRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
-  creature: {
-    fontSize: 72,
-  },
-  moodBubble: {
-    fontSize: 24,
-    marginLeft: -spacing.sm,
-  },
   name: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.text,
+    ...type.display,
+    color: colors.onColor,
+  },
+  stagePill: {
+    paddingVertical: 3,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(255, 255, 255, 0.25)',
   },
   stage: {
-    fontSize: 13,
-    color: colors.muted,
+    ...type.label,
+    color: colors.onColor,
+  },
+  grows: {
+    ...type.caption,
+    color: 'rgba(255, 255, 255, 0.85)',
+  },
+  bubble: {
+    alignSelf: 'stretch',
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
   },
   message: {
-    fontSize: 14,
+    ...type.body,
     color: colors.text,
     textAlign: 'center',
-    marginTop: spacing.xs,
   },
   mopey: {
     color: colors.overdue,
   },
-  visit: {
-    fontSize: 13,
-    color: colors.primary,
-    marginTop: spacing.sm,
+  footer: {
+    flexDirection: 'row',
+    gap: spacing.sm,
   },
-  hatchButton: {
-    backgroundColor: colors.primary,
-    borderRadius: 8,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    marginTop: spacing.sm,
+  footerPill: {
+    paddingVertical: spacing.xs + 2,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
   },
-  hatchLabel: {
-    color: '#FFFFFF',
-    fontWeight: '600',
+  footerLabel: {
+    fontFamily: fonts.extrabold,
+    fontSize: 14,
+    color: colors.onColor,
   },
 });

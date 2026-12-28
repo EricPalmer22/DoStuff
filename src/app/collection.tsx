@@ -1,32 +1,134 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { colors, spacing } from '@/components/theme';
+import { Card } from '@/components/card';
+import { ProgressBar } from '@/components/progress-bar';
+import { SectionHeader } from '@/components/section-header';
+import {
+  categoryColor,
+  colors,
+  fonts,
+  gradients,
+  radius,
+  shadows,
+  spacing,
+  type,
+  rarityColors,
+} from '@/components/theme';
 import { CATALOG, type CatalogItem } from '@/game/catalog';
+import { useCompletedByCategory } from '@/hooks/use-collection';
 import { useInventory } from '@/hooks/use-inventory';
+
+const UNLOCK_CATEGORIES = [
+  ...new Set(CATALOG.flatMap((item) => (item.unlock ? [item.unlock.category] : []))),
+];
 
 export default function CollectionScreen() {
   const items = useInventory();
+  const completedByCategory = useCompletedByCategory();
   const ownedIds = new Set(items.map((item) => item.itemId));
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.summary}>
-        {ownedIds.size} / {CATALOG.length} collected
-      </Text>
-      <View style={styles.grid}>
-        {CATALOG.map((item) => {
-          const owned = ownedIds.has(item.id);
-          return (
-            <View key={item.id} style={[styles.tile, styles[item.rarity]]}>
-              <Text style={styles.emoji}>{owned ? item.emoji : '❔'}</Text>
-              <Text style={styles.name} numberOfLines={1}>
-                {owned ? item.name : howToGet(item)}
-              </Text>
-            </View>
-          );
-        })}
+      <View style={styles.hero}>
+        <Text style={styles.heroEmoji}>🏆</Text>
+        <View style={styles.heroText}>
+          <Text style={styles.heroTitle}>
+            {ownedIds.size} / {CATALOG.length} collected
+          </Text>
+          <ProgressBar fraction={ownedIds.size / CATALOG.length} fill={gradients.gold} />
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <SectionHeader title="Category unlocks" />
+        <Card>
+          {UNLOCK_CATEGORIES.map((category) => (
+            <CategoryProgress
+              key={category}
+              category={category}
+              completed={completedByCategory.get(category) ?? 0}
+            />
+          ))}
+        </Card>
+      </View>
+
+      <View style={styles.section}>
+        <SectionHeader title="All items" />
+        <View style={styles.grid}>
+          {CATALOG.map((item, index) => {
+            const owned = ownedIds.has(item.id);
+            const rarity = rarityColors[item.rarity];
+            return (
+              <Animated.View
+                key={item.id}
+                entering={FadeInDown.delay(index * 25).springify()}
+                style={[
+                  styles.tile,
+                  owned
+                    ? { backgroundColor: rarity.soft, borderColor: rarity.main }
+                    : styles.lockedTile,
+                ]}
+              >
+                {owned ? (
+                  <Text style={styles.emoji}>{item.emoji}</Text>
+                ) : (
+                  <View style={styles.mystery}>
+                    <Text style={styles.mysteryMark}>?</Text>
+                  </View>
+                )}
+                <Text style={[styles.name, owned && styles.ownedName]} numberOfLines={1}>
+                  {owned ? item.name : howToGet(item)}
+                </Text>
+                {owned && (
+                  <Text style={[styles.rarity, { color: rarity.main }]}>{item.rarity}</Text>
+                )}
+              </Animated.View>
+            );
+          })}
+        </View>
       </View>
     </ScrollView>
+  );
+}
+
+interface CategoryProgressProps {
+  category: string;
+  completed: number;
+}
+
+/** Progress toward the category's next unlock, with the items it unlocks. */
+function CategoryProgress({ category, completed }: CategoryProgressProps) {
+  const color = categoryColor(category);
+  const unlocks = CATALOG.filter((item) => item.unlock?.category === category).sort(
+    (a, b) => (a.unlock?.tasks ?? 0) - (b.unlock?.tasks ?? 0),
+  );
+  const nextUnlock =
+    unlocks.find((item) => (item.unlock?.tasks ?? 0) > completed) ?? unlocks.at(-1);
+  const goal = nextUnlock?.unlock?.tasks ?? 0;
+
+  return (
+    <View style={styles.category}>
+      <View style={styles.categoryRow}>
+        <View style={[styles.dot, { backgroundColor: color }]} />
+        <Text style={styles.categoryName}>{category}</Text>
+        <Text style={styles.unlockEmojis}>
+          {unlocks.map((item) => (
+            <Text key={item.id} style={(item.unlock?.tasks ?? 0) > completed && styles.lockedEmoji}>
+              {item.emoji}
+            </Text>
+          ))}
+        </Text>
+        <Text style={[styles.categoryCount, { color }]}>
+          {Math.min(completed, goal)} / {goal}
+        </Text>
+      </View>
+      <ProgressBar
+        fraction={goal ? completed / goal : 1}
+        fill={`linear-gradient(90deg, ${color}AA 0%, ${color} 100%)`}
+        height={10}
+      />
+    </View>
   );
 }
 
@@ -39,42 +141,109 @@ function howToGet(item: CatalogItem): string {
 const styles = StyleSheet.create({
   container: {
     padding: spacing.lg,
+    gap: spacing.xl,
+  },
+  hero: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.lg,
+    padding: spacing.lg,
+    borderRadius: radius.xl,
+    backgroundImage: gradients.hero,
+    ...shadows.raised,
+  },
+  heroEmoji: {
+    fontSize: 48,
+  },
+  heroText: {
+    flex: 1,
+    gap: spacing.sm,
+  },
+  heroTitle: {
+    ...type.title,
+    color: colors.onColor,
+  },
+  section: {
     gap: spacing.md,
   },
-  summary: {
-    fontSize: 16,
-    fontWeight: '600',
+  category: {
+    gap: spacing.sm,
+  },
+  categoryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  dot: {
+    width: 10,
+    height: 10,
+    borderRadius: radius.pill,
+  },
+  categoryName: {
+    ...type.heading,
     color: colors.text,
-    textAlign: 'center',
+    flex: 1,
+  },
+  unlockEmojis: {
+    fontSize: 18,
+  },
+  lockedEmoji: {
+    opacity: 0.3,
+  },
+  categoryCount: {
+    fontFamily: fonts.extrabold,
+    fontSize: 14,
+    minWidth: 52,
+    textAlign: 'right',
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    rowGap: spacing.md,
   },
   tile: {
-    width: 96,
+    width: '31%',
     alignItems: 'center',
-    padding: spacing.sm,
-    borderRadius: 10,
+    gap: 2,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xs,
+    borderRadius: radius.lg,
     borderWidth: 2,
-    backgroundColor: colors.surface,
   },
-  common: {
+  lockedTile: {
+    backgroundColor: colors.surfaceAlt,
     borderColor: colors.border,
-  },
-  rare: {
-    borderColor: colors.primary,
-  },
-  epic: {
-    borderColor: colors.epic,
+    borderStyle: 'dashed',
   },
   emoji: {
-    fontSize: 36,
+    fontSize: 40,
+    lineHeight: 50,
+  },
+  mystery: {
+    width: 50,
+    height: 50,
+    borderRadius: radius.pill,
+    backgroundColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mysteryMark: {
+    fontFamily: fonts.black,
+    fontSize: 26,
+    color: colors.muted,
   },
   name: {
+    ...type.caption,
     fontSize: 12,
     color: colors.muted,
+  },
+  ownedName: {
+    fontFamily: fonts.bold,
+    color: colors.text,
+  },
+  rarity: {
+    ...type.label,
+    fontSize: 10,
   },
 });

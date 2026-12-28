@@ -1,15 +1,21 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { format } from 'date-fns';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
+
+import { EFFORT_POINTS } from '@/config/balance';
 
 import type { Category, NewTask, Task } from '@/db/schema';
 import { parseDayKey, toDayKey, weekdayOf } from '@/domain/day';
 import { firstDueDay } from '@/domain/recurrence';
 import type { DayKey, Effort, IntervalUnit, Recurrence, Weekday } from '@/domain/types';
 
+import { Button } from './button';
+import { Card } from './card';
 import { Chip } from './chip';
-import { colors, spacing } from './theme';
+import { PressableScale } from './pressable-scale';
+import { categoryColor, colors, effortColors, fonts, radius, spacing, type } from './theme';
 
 export type TaskFormValues = Omit<NewTask, 'id' | 'active' | 'createdAt'>;
 
@@ -125,136 +131,152 @@ export function TaskForm({ task, categories, today, onSubmit }: TaskFormProps) {
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Field label="Title">
-        <TextInput
-          value={title}
-          onChangeText={setTitle}
-          placeholder="Change water filter"
-          style={styles.input}
-        />
-      </Field>
+      <Animated.View entering={FadeInDown}>
+        <Card>
+          <Field label="What needs doing?">
+            <FormInput value={title} onChangeText={setTitle} placeholder="Change water filter" />
+          </Field>
 
-      <Field label="Category">
-        <View style={styles.chips}>
-          {categories.map((category) => (
-            <Chip
-              key={category.id}
-              label={category.name}
-              selected={category.id === categoryId}
-              onPress={() => setCategoryId(category.id)}
-            />
-          ))}
-        </View>
-      </Field>
+          <Field label="Category">
+            <View style={styles.chips}>
+              {categories.map((category) => (
+                <ColorChip
+                  key={category.id}
+                  label={category.name}
+                  color={categoryColor(category.name)}
+                  selected={category.id === categoryId}
+                  onPress={() => setCategoryId(category.id)}
+                />
+              ))}
+            </View>
+          </Field>
 
-      <Field label="Effort">
-        <View style={styles.chips}>
-          {EFFORTS.map((option) => (
-            <Chip
-              key={option}
-              label={option}
-              selected={option === effort}
-              onPress={() => setEffort(option)}
-            />
-          ))}
-        </View>
-      </Field>
+          <Field label="Effort">
+            <View style={styles.chips}>
+              {EFFORTS.map((option) => (
+                <ColorChip
+                  key={option}
+                  label={`${option[0].toUpperCase()}${option.slice(1)} +${EFFORT_POINTS[option]}`}
+                  color={effortColors[option]}
+                  selected={option === effort}
+                  onPress={() => setEffort(option)}
+                />
+              ))}
+            </View>
+          </Field>
+        </Card>
+      </Animated.View>
 
-      <Field label="Repeats">
-        <View style={styles.chips}>
-          {RECURRENCE_TYPES.map(({ type, label }) => (
-            <Chip
-              key={type}
-              label={label}
-              selected={type === recurrenceType}
-              onPress={() => {
-                setRecurrenceType(type);
-                if (type !== 'once' && dueDay === null) setDueDay(today);
-              }}
-            />
-          ))}
-        </View>
-      </Field>
+      <Animated.View entering={FadeInDown.delay(60)} layout={LinearTransition}>
+        <Card>
+          <Field label="Repeats">
+            <View style={styles.chips}>
+              {RECURRENCE_TYPES.map((option) => (
+                <Chip
+                  key={option.type}
+                  label={option.label}
+                  selected={option.type === recurrenceType}
+                  onPress={() => {
+                    setRecurrenceType(option.type);
+                    if (option.type !== 'once' && dueDay === null) setDueDay(today);
+                  }}
+                />
+              ))}
+            </View>
+          </Field>
 
-      {needsInterval && (
-        <Field label="Every">
-          <View style={styles.chips}>
-            <TextInput
-              value={every}
-              onChangeText={setEvery}
-              keyboardType="number-pad"
-              style={[styles.input, styles.everyInput]}
-            />
-            {UNITS.map((option) => (
-              <Chip
-                key={option}
-                label={everyCount === 1 ? option : `${option}s`}
-                selected={option === unit}
-                onPress={() => setUnit(option)}
-              />
-            ))}
-          </View>
-        </Field>
-      )}
-
-      {recurrenceType === 'timesPerWeek' && (
-        <Field label="Times per week">
-          <View style={styles.chips}>
-            <TextInput
-              value={times}
-              onChangeText={setTimes}
-              keyboardType="number-pad"
-              style={[styles.input, styles.everyInput]}
-            />
-            <Text style={styles.label}>Shows up daily until done this many times (Mon–Sun).</Text>
-          </View>
-        </Field>
-      )}
-
-      {recurrenceType === 'weekdays' && (
-        <Field label="On">
-          <View style={styles.chips}>
-            {WEEKDAYS.map(({ day, label }) => (
-              <Chip
-                key={day}
-                label={label}
-                selected={weekdays.includes(day)}
-                onPress={() => toggleWeekday(day)}
-              />
-            ))}
-          </View>
-        </Field>
-      )}
-
-      <Field label={task ? 'Next due' : 'Starts'}>
-        <View style={styles.chips}>
-          <Chip
-            label={dueDay ? format(parseDayKey(dueDay), 'EEE, MMM d') : 'Pick a date'}
-            selected={dueDay !== null}
-            onPress={pickDueDay}
-          />
-          {recurrenceType === 'once' && (
-            <Chip label="Anytime" selected={dueDay === null} onPress={() => setDueDay(null)} />
+          {needsInterval && (
+            <Animated.View entering={FadeIn}>
+              <Field label="Every">
+                <View style={styles.chips}>
+                  <FormInput
+                    value={every}
+                    onChangeText={setEvery}
+                    keyboardType="number-pad"
+                    style={styles.numberInput}
+                  />
+                  {UNITS.map((option) => (
+                    <Chip
+                      key={option}
+                      label={everyCount === 1 ? option : `${option}s`}
+                      selected={option === unit}
+                      onPress={() => setUnit(option)}
+                    />
+                  ))}
+                </View>
+              </Field>
+            </Animated.View>
           )}
-        </View>
-      </Field>
 
-      <Field label="Notes">
-        <TextInput
-          value={notes}
-          onChangeText={setNotes}
-          multiline
-          style={[styles.input, styles.notes]}
-        />
-      </Field>
+          {recurrenceType === 'timesPerWeek' && (
+            <Animated.View entering={FadeIn}>
+              <Field label="Times per week">
+                <View style={styles.chips}>
+                  <FormInput
+                    value={times}
+                    onChangeText={setTimes}
+                    keyboardType="number-pad"
+                    style={styles.numberInput}
+                  />
+                  <Text style={styles.hint}>
+                    Shows up daily until done this many times (Mon–Sun).
+                  </Text>
+                </View>
+              </Field>
+            </Animated.View>
+          )}
 
-      <Pressable
-        onPress={submit}
-        disabled={!isValid}
-        style={[styles.save, !isValid && styles.saveDisabled]}
-      >
-        <Text style={styles.saveLabel}>Save</Text>
-      </Pressable>
+          {recurrenceType === 'weekdays' && (
+            <Animated.View entering={FadeIn}>
+              <Field label="On">
+                <View style={styles.chips}>
+                  {WEEKDAYS.map(({ day, label }) => (
+                    <Chip
+                      key={day}
+                      label={label}
+                      selected={weekdays.includes(day)}
+                      onPress={() => toggleWeekday(day)}
+                    />
+                  ))}
+                </View>
+              </Field>
+            </Animated.View>
+          )}
+
+          <Field label={task ? 'Next due' : 'Starts'}>
+            <View style={styles.chips}>
+              <Chip
+                label={
+                  dueDay ? `📅 ${format(parseDayKey(dueDay), 'EEE, MMM d')}` : '📅 Pick a date'
+                }
+                selected={dueDay !== null}
+                onPress={pickDueDay}
+              />
+              {recurrenceType === 'once' && (
+                <Chip label="Anytime" selected={dueDay === null} onPress={() => setDueDay(null)} />
+              )}
+            </View>
+          </Field>
+        </Card>
+      </Animated.View>
+
+      <Animated.View entering={FadeInDown.delay(120)} layout={LinearTransition}>
+        <Card>
+          <Field label="Notes">
+            <FormInput
+              value={notes}
+              onChangeText={setNotes}
+              placeholder="Anything to remember?"
+              multiline
+              style={styles.notes}
+            />
+          </Field>
+        </Card>
+      </Animated.View>
+
+      <Animated.View entering={FadeInDown.delay(180)} layout={LinearTransition}>
+        <Button label={task ? 'Save changes' : 'Add task'} onPress={submit} disabled={!isValid} />
+      </Animated.View>
     </ScrollView>
   );
 }
@@ -268,35 +290,88 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
+/** A TextInput with a soft fill that lights up with a primary ring while focused. */
+function FormInput({ style, ...props }: TextInputProps) {
+  const [focused, setFocused] = useState(false);
+
+  return (
+    <TextInput
+      {...props}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      placeholderTextColor={colors.muted}
+      style={[styles.input, focused && styles.inputFocused, style]}
+    />
+  );
+}
+
+interface ColorChipProps {
+  label: string;
+  color: string;
+  selected: boolean;
+  onPress: () => void;
+}
+
+function ColorChip({ label, color, selected, onPress }: ColorChipProps) {
+  return (
+    <PressableScale
+      onPress={onPress}
+      style={[
+        styles.colorChip,
+        selected
+          ? { backgroundColor: color, borderColor: color, boxShadow: `0 3px 0 ${color}99` }
+          : { borderColor: `${color}55` },
+      ]}
+    >
+      <View style={[styles.colorDot, { backgroundColor: selected ? colors.onColor : color }]} />
+      <Text style={[styles.colorChipLabel, selected && styles.colorChipLabelSelected]}>
+        {label}
+      </Text>
+    </PressableScale>
+  );
+}
+
 const styles = StyleSheet.create({
   container: {
     padding: spacing.lg,
     gap: spacing.lg,
+    paddingBottom: spacing.xxl,
   },
   field: {
     gap: spacing.sm,
   },
   label: {
-    fontSize: 13,
-    fontWeight: '600',
+    ...type.label,
+    color: colors.muted,
+  },
+  hint: {
+    ...type.caption,
+    flex: 1,
     color: colors.muted,
   },
   input: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
+    ...type.body,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 2,
     borderColor: colors.border,
-    borderRadius: 8,
-    padding: spacing.md,
-    fontSize: 16,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
     color: colors.text,
   },
-  everyInput: {
-    width: 56,
-    paddingVertical: 6,
+  inputFocused: {
+    backgroundColor: colors.surface,
+    borderColor: colors.primary,
+    boxShadow: `0 0 0 4px ${colors.primarySoft}`,
+  },
+  numberInput: {
+    width: 64,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
     textAlign: 'center',
   },
   notes: {
-    minHeight: 80,
+    minHeight: 96,
     textAlignVertical: 'top',
   },
   chips: {
@@ -305,18 +380,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  save: {
-    backgroundColor: colors.primary,
-    borderRadius: 8,
-    padding: spacing.md,
+  colorChip: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md + 2,
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    backgroundColor: colors.surface,
   },
-  saveDisabled: {
-    opacity: 0.4,
+  colorDot: {
+    width: 10,
+    height: 10,
+    borderRadius: radius.pill,
   },
-  saveLabel: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
+  colorChipLabel: {
+    fontFamily: fonts.bold,
+    fontSize: 14,
+    color: colors.text,
+  },
+  colorChipLabelSelected: {
+    color: colors.onColor,
   },
 });

@@ -1,8 +1,19 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, {
+  FadeInDown,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 
-import { colors, spacing } from '@/components/theme';
+import { Button } from '@/components/button';
+import { PressableScale } from '@/components/pressable-scale';
+import { colors, fonts, gradients, radius, shadows, spacing, type } from '@/components/theme';
 import { hatchCompanion } from '@/db/companion';
 import { SPECIES, type SpeciesId } from '@/game/companion';
 import { useToday } from '@/hooks/use-today';
@@ -22,96 +33,208 @@ export default function HatchScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.heading}>Who is inside?</Text>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+    >
+      <View style={styles.hero}>
+        <WobblingEgg />
+        <Text style={styles.heading}>Who is inside?</Text>
+        <Text style={styles.subheading}>Pick a friend to grow alongside you.</Text>
+      </View>
+
       <View style={styles.speciesRow}>
-        {SPECIES_IDS.map((id) => (
-          <Pressable
+        {SPECIES_IDS.map((id, index) => (
+          <Animated.View
             key={id}
-            onPress={() => setSpecies(id)}
-            style={[styles.speciesOption, species === id && styles.selected]}
+            entering={FadeInDown.delay(150 + index * 90).springify()}
+            style={styles.speciesSlot}
           >
-            <Text style={styles.speciesEmoji}>{SPECIES[id].stages[0]}</Text>
-            <Text style={styles.speciesName}>{SPECIES[id].name}</Text>
-          </Pressable>
+            <SpeciesCard id={id} selected={species === id} onPress={() => setSpecies(id)} />
+          </Animated.View>
         ))}
       </View>
 
-      <TextInput
-        value={name}
-        onChangeText={setName}
-        placeholder="Name your companion"
-        style={styles.input}
-      />
+      <View style={styles.nameField}>
+        <Text style={styles.label}>Name</Text>
+        <TextInput
+          value={name}
+          onChangeText={setName}
+          placeholder="Name your companion"
+          placeholderTextColor={colors.muted}
+          style={styles.input}
+        />
+      </View>
 
-      <Pressable
-        onPress={hatch}
-        disabled={!isValid}
-        style={[styles.button, !isValid && styles.disabled]}
-      >
-        <Text style={styles.buttonLabel}>Hatch</Text>
-      </Pressable>
+      <Button label="Hatch! ✨" onPress={hatch} disabled={!isValid} />
+    </ScrollView>
+  );
+}
+
+function WobblingEgg() {
+  const rotation = useSharedValue(0);
+
+  useEffect(() => {
+    rotation.set(
+      withRepeat(
+        withSequence(
+          withTiming(-10, { duration: 120 }),
+          withTiming(10, { duration: 120 }),
+          withTiming(-6, { duration: 120 }),
+          withTiming(0, { duration: 120 }),
+          withTiming(0, { duration: 1400 }),
+        ),
+        -1,
+      ),
+    );
+  }, [rotation]);
+
+  const wobbleStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${rotation.get()}deg` }],
+  }));
+
+  return (
+    <View style={styles.eggHalo}>
+      <Animated.Text style={[styles.egg, wobbleStyle]}>🥚</Animated.Text>
+      <Text style={[styles.sparkle, styles.sparkleLeft]}>✨</Text>
+      <Text style={[styles.sparkle, styles.sparkleRight]}>✨</Text>
     </View>
   );
 }
 
+interface SpeciesCardProps {
+  id: SpeciesId;
+  selected: boolean;
+  onPress: () => void;
+}
+
+function SpeciesCard({ id, selected, onPress }: SpeciesCardProps) {
+  const scale = useSharedValue(1);
+
+  useEffect(() => {
+    scale.set(withSpring(selected ? 1.08 : 1, { duration: 400 }));
+  }, [selected, scale]);
+
+  const scaleStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+
+  return (
+    <Animated.View style={scaleStyle}>
+      <PressableScale onPress={onPress} style={[styles.speciesOption, selected && styles.selected]}>
+        <Text style={styles.speciesEmoji}>{SPECIES[id].stages[0]}</Text>
+        <Text style={[styles.speciesName, selected && styles.selectedName]}>
+          {SPECIES[id].name}
+        </Text>
+        <Text style={styles.speciesStages}>{SPECIES[id].stages.slice(1).join(' ')}</Text>
+      </PressableScale>
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
+    backgroundImage: gradients.backdrop,
+  },
+  container: {
+    flexGrow: 1,
     padding: spacing.xl,
     gap: spacing.xl,
   },
+  hero: {
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  eggHalo: {
+    width: 150,
+    height: 150,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
+    boxShadow: '0 0 0 10px rgba(180, 76, 255, 0.15), 0 0 40px rgba(180, 76, 255, 0.5)',
+  },
+  egg: {
+    fontSize: 84,
+  },
+  sparkle: {
+    position: 'absolute',
+    fontSize: 24,
+  },
+  sparkleLeft: {
+    top: 6,
+    left: -4,
+  },
+  sparkleRight: {
+    bottom: 10,
+    right: -8,
+  },
   heading: {
-    fontSize: 22,
-    fontWeight: '700',
+    ...type.display,
     color: colors.text,
+    textAlign: 'center',
+  },
+  subheading: {
+    ...type.body,
+    color: colors.muted,
     textAlign: 'center',
   },
   speciesRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     gap: spacing.md,
   },
-  speciesOption: {
+  speciesSlot: {
     flex: 1,
+  },
+  speciesOption: {
     alignItems: 'center',
-    padding: spacing.md,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: colors.border,
+    gap: spacing.xs,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.lg,
+    borderWidth: 3,
+    borderColor: 'transparent',
     backgroundColor: colors.surface,
+    ...shadows.card,
   },
   selected: {
     borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
+    boxShadow: `0 5px 0 ${colors.primaryDark}`,
   },
   speciesEmoji: {
-    fontSize: 48,
+    fontSize: 52,
   },
   speciesName: {
+    ...type.heading,
+    fontFamily: fonts.extrabold,
     color: colors.text,
-    fontWeight: '600',
+  },
+  selectedName: {
+    color: colors.primary,
+  },
+  speciesStages: {
+    fontSize: 14,
+    opacity: 0.7,
+  },
+  nameField: {
+    gap: spacing.sm,
+  },
+  label: {
+    ...type.label,
+    color: colors.muted,
+    paddingHorizontal: spacing.xs,
   },
   input: {
+    ...type.body,
     backgroundColor: colors.surface,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: colors.border,
-    borderRadius: 8,
-    padding: spacing.md,
-    fontSize: 16,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
     color: colors.text,
-  },
-  button: {
-    backgroundColor: colors.primary,
-    borderRadius: 8,
-    padding: spacing.md,
-    alignItems: 'center',
-  },
-  disabled: {
-    opacity: 0.4,
-  },
-  buttonLabel: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
   },
 });

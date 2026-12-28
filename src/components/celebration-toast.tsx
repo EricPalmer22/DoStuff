@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
+import Animated, { FadeOutUp, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { milestonesBetween, vibrationFor, type ProgressSnapshot } from '@/game/milestones';
@@ -9,7 +9,7 @@ import { useProgress } from '@/hooks/use-progress';
 import { useSettings } from '@/hooks/use-settings';
 import { vibrate } from '@/services/haptics';
 
-import { colors, spacing } from './theme';
+import { colors, gradients, radius, shadows, spacing, type } from './theme';
 
 const SHOW_FOR_MS = 2500;
 
@@ -55,7 +55,7 @@ export function CelebrationToast() {
   return (
     <Animated.View
       key={toast.id}
-      entering={FadeInUp}
+      entering={ZoomIn.springify()}
       exiting={FadeOutUp}
       style={[styles.toast, { top: insets.top + spacing.sm }]}
     >
@@ -72,17 +72,21 @@ const styles = StyleSheet.create({
   toast: {
     position: 'absolute',
     alignSelf: 'center',
-    backgroundColor: colors.text,
-    borderRadius: 16,
+    maxWidth: '90%',
+    backgroundImage: gradients.hero,
+    borderRadius: radius.xl,
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.5)',
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.xl,
     alignItems: 'center',
     gap: spacing.xs,
     pointerEvents: 'none',
+    ...shadows.raised,
   },
   message: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '600',
+    ...type.heading,
+    color: colors.onColor,
+    textAlign: 'center',
   },
 });

@@ -1,9 +1,14 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Bouncing } from '@/components/bouncing';
+import { Button } from '@/components/button';
+import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
-import { colors, spacing } from '@/components/theme';
+import { colors, gradients, radius, spacing, type } from '@/components/theme';
 import { TASK_TEMPLATES, type TaskTemplate } from '@/config/task-templates';
 import { updateSettings } from '@/db/settings';
 import { createTaskFromTemplate } from '@/db/tasks';
@@ -11,12 +16,17 @@ import { useCategories } from '@/hooks/use-tasks';
 import { useToday } from '@/hooks/use-today';
 
 const HOW_IT_WORKS = [
-  ['🥚', 'Finish your first task to hatch a companion. It grows as you level up.'],
+  ['🥚', colors.goldSoft, 'Finish your first task to hatch a companion. It grows as you level up.'],
   [
     '🔥',
+    colors.overdueSoft,
     'Do at least one task a day to build a streak. Every week earns a ❄️ freeze for a day off.',
   ],
-  ['🧦', "Chores left overdue clutter your companion's home. Rewards from tasks decorate it."],
+  [
+    '🧦',
+    colors.primarySoft,
+    "Chores left overdue clutter your companion's home. Rewards from tasks decorate it.",
+  ],
 ];
 
 const STARTER_TEMPLATES = TASK_TEMPLATES.filter((template) => template.starter);
@@ -25,6 +35,7 @@ export default function WelcomeScreen() {
   const today = useToday();
   const categories = useCategories();
   const [picked, setPicked] = useState<TaskTemplate[]>([]);
+  const insets = useSafeAreaInsets();
 
   function togglePick(task: TaskTemplate) {
     setPicked(picked.includes(task) ? picked.filter((t) => t !== task) : [...picked, task]);
@@ -40,83 +51,131 @@ export default function WelcomeScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.heading}>Welcome to DoStuff</Text>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={[styles.container, { paddingTop: insets.top + spacing.xl }]}
+    >
+      <Animated.View entering={FadeInDown.springify()} style={styles.hero}>
+        <Bouncing active style={styles.heroBadge}>
+          <Text style={styles.heroEmoji}>🥚</Text>
+        </Bouncing>
+        <Text style={styles.heading}>Welcome to DoStuff</Text>
+        <Text style={styles.subheading}>Get things done, grow a little friend along the way.</Text>
+      </Animated.View>
 
-      <View style={styles.card}>
-        {HOW_IT_WORKS.map(([icon, text]) => (
-          <View key={icon} style={styles.point}>
-            <Text style={styles.icon}>{icon}</Text>
+      {HOW_IT_WORKS.map(([icon, tint, text], index) => (
+        <Animated.View key={icon} entering={FadeInDown.delay(150 + index * 100).springify()}>
+          <Card style={styles.point}>
+            <View style={[styles.iconBadge, { backgroundColor: tint }]}>
+              <Text style={styles.icon}>{icon}</Text>
+            </View>
             <Text style={styles.pointText}>{text}</Text>
-          </View>
-        ))}
-      </View>
+          </Card>
+        </Animated.View>
+      ))}
 
-      <Text style={styles.sectionTitle}>Pick some tasks to start with</Text>
-      <Text style={styles.hint}>More templates are under New task, and you can add your own.</Text>
-      <View style={styles.chips}>
-        {STARTER_TEMPLATES.map((task) => (
-          <Chip
-            key={task.title}
-            label={task.title}
-            selected={picked.includes(task)}
-            onPress={() => togglePick(task)}
-          />
-        ))}
-      </View>
-
-      <Pressable onPress={finish} style={styles.button}>
-        <Text style={styles.buttonLabel}>
-          {picked.length > 0
-            ? `Start with ${picked.length} task${picked.length === 1 ? '' : 's'}`
-            : 'Start with no tasks'}
+      <Animated.View entering={FadeInDown.delay(500).springify()} style={styles.pickSection}>
+        <Text style={styles.sectionTitle}>Pick some tasks to start with</Text>
+        <Text style={styles.hint}>
+          More templates are under New task, and you can add your own.
         </Text>
-      </Pressable>
+        <View style={styles.chips}>
+          {STARTER_TEMPLATES.map((task) => (
+            <Chip
+              key={task.title}
+              label={task.title}
+              selected={picked.includes(task)}
+              onPress={() => togglePick(task)}
+            />
+          ))}
+        </View>
+      </Animated.View>
+
+      <Animated.View entering={FadeInDown.delay(600).springify()}>
+        <Button
+          label={
+            picked.length > 0
+              ? `Start with ${picked.length} task${picked.length === 1 ? '' : 's'} 🚀`
+              : 'Start with no tasks'
+          }
+          onPress={finish}
+          style={styles.button}
+        />
+      </Animated.View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    backgroundImage: gradients.backdrop,
+  },
   container: {
     padding: spacing.xl,
+    paddingBottom: spacing.xxl,
     gap: spacing.md,
+  },
+  hero: {
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  heroBadge: {
+    width: 112,
+    height: 112,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.sm,
+    boxShadow: '0 0 0 8px rgba(180, 76, 255, 0.15), 0 0 36px rgba(180, 76, 255, 0.5)',
+  },
+  heroEmoji: {
+    fontSize: 64,
+    lineHeight: 76,
   },
   heading: {
-    fontSize: 26,
-    fontWeight: '700',
+    ...type.display,
     color: colors.text,
     textAlign: 'center',
-    marginBottom: spacing.sm,
   },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: spacing.lg,
-    gap: spacing.md,
+  subheading: {
+    ...type.body,
+    color: colors.muted,
+    textAlign: 'center',
   },
   point: {
     flexDirection: 'row',
-    gap: spacing.md,
     alignItems: 'center',
   },
+  iconBadge: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   icon: {
-    fontSize: 28,
+    fontSize: 26,
   },
   pointText: {
+    ...type.body,
     flex: 1,
     fontSize: 15,
     color: colors.text,
   },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.text,
+  pickSection: {
+    gap: spacing.sm,
     marginTop: spacing.md,
   },
+  sectionTitle: {
+    ...type.title,
+    color: colors.text,
+  },
   hint: {
-    fontSize: 13,
+    ...type.caption,
     color: colors.muted,
-    marginTop: -spacing.sm,
+    marginBottom: spacing.xs,
   },
   chips: {
     flexDirection: 'row',
@@ -124,15 +183,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   button: {
-    backgroundColor: colors.primary,
-    borderRadius: 8,
-    padding: spacing.md,
-    alignItems: 'center',
-    marginTop: spacing.md,
-  },
-  buttonLabel: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
+    marginTop: spacing.lg,
   },
 });

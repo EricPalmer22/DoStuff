@@ -1,6 +1,21 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { colors, spacing } from '@/components/theme';
+import { Button } from '@/components/button';
+import { CoinPill } from '@/components/coin-pill';
+import { ProgressBar } from '@/components/progress-bar';
+import { SectionHeader } from '@/components/section-header';
+import {
+  categoryColor,
+  colors,
+  fonts,
+  gradients,
+  radius,
+  shadows,
+  spacing,
+  type,
+  rarityColors,
+} from '@/components/theme';
 import { buyItem } from '@/db/inventory';
 import { CATALOG, isUnlocked } from '@/game/catalog';
 import { useCompletedByCategory } from '@/hooks/use-collection';
@@ -8,6 +23,10 @@ import { useCoins, useInventory } from '@/hooks/use-inventory';
 import { useToday } from '@/hooks/use-today';
 
 const SHOP_ITEMS = CATALOG.filter((item) => item.price !== undefined);
+const SECTIONS = [
+  { title: 'Decor', items: SHOP_ITEMS.filter((item) => !item.unlock) },
+  { title: 'Unlockables', items: SHOP_ITEMS.filter((item) => item.unlock) },
+];
 
 export default function ShopScreen() {
   const today = useToday();
@@ -17,89 +36,190 @@ export default function ShopScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.coins}>🪙 {coins}</Text>
+      <View style={styles.hero}>
+        <View style={styles.heroText}>
+          <Text style={styles.heroTitle}>Decor shop</Text>
+          <Text style={styles.heroSubtitle}>Spend coins to make the room cozy.</Text>
+        </View>
+        <CoinPill />
+      </View>
 
-      {SHOP_ITEMS.map((item) => {
-        const price = item.price ?? 0;
-        const owned = items.filter((owned) => owned.itemId === item.id).length;
-        const unlocked = isUnlocked(item, completedByCategory);
-        const canBuy = unlocked && coins >= price;
+      {SECTIONS.map((section) => (
+        <View key={section.title} style={styles.section}>
+          <SectionHeader title={section.title} />
+          <View style={styles.grid}>
+            {section.items.map((item, index) => {
+              const price = item.price ?? 0;
+              const owned = items.filter((owned) => owned.itemId === item.id).length;
+              const unlocked = isUnlocked(item, completedByCategory);
+              const canBuy = unlocked && coins >= price;
+              const rarity = rarityColors[item.rarity];
 
-        return (
-          <View key={item.id} style={styles.row}>
-            <Text style={[styles.emoji, !unlocked && styles.locked]}>{item.emoji}</Text>
-            <View style={styles.text}>
-              <Text style={styles.name}>{item.name}</Text>
-              {item.unlock && !unlocked && (
-                <Text style={styles.detail}>
-                  🔒 {item.unlock.category} tasks:{' '}
-                  {completedByCategory.get(item.unlock.category) ?? 0} / {item.unlock.tasks}
-                </Text>
-              )}
-              {owned > 0 && <Text style={styles.detail}>Owned: {owned}</Text>}
-            </View>
-            <Pressable
-              onPress={() => buyItem(item.id, price, today)}
-              disabled={!canBuy}
-              style={[styles.buy, !canBuy && styles.disabled]}
-            >
-              <Text style={styles.buyLabel}>🪙 {price}</Text>
-            </Pressable>
+              return (
+                <Animated.View
+                  key={item.id}
+                  entering={FadeInDown.delay(index * 40).springify()}
+                  style={[styles.card, { borderColor: rarity.soft }]}
+                >
+                  {owned > 0 && (
+                    <View style={styles.ownedBadge}>
+                      <Text style={styles.ownedText}>×{owned}</Text>
+                    </View>
+                  )}
+                  <View style={[styles.emojiBubble, { backgroundColor: rarity.soft }]}>
+                    <Text style={[styles.emoji, !unlocked && styles.locked]}>{item.emoji}</Text>
+                  </View>
+                  <Text style={styles.name} numberOfLines={1}>
+                    {item.name}
+                  </Text>
+                  <Text style={[styles.rarity, { color: rarity.main }]}>{item.rarity}</Text>
+
+                  {item.unlock && !unlocked ? (
+                    <UnlockProgress
+                      category={item.unlock.category}
+                      completed={completedByCategory.get(item.unlock.category) ?? 0}
+                      needed={item.unlock.tasks}
+                    />
+                  ) : (
+                    <Button
+                      label={`🪙 ${price}`}
+                      variant="gold"
+                      onPress={() => buyItem(item.id, price, today)}
+                      disabled={!canBuy}
+                      style={styles.buy}
+                    />
+                  )}
+                </Animated.View>
+              );
+            })}
           </View>
-        );
-      })}
+        </View>
+      ))}
     </ScrollView>
+  );
+}
+
+interface UnlockProgressProps {
+  category: string;
+  completed: number;
+  needed: number;
+}
+
+function UnlockProgress({ category, completed, needed }: UnlockProgressProps) {
+  const color = categoryColor(category);
+
+  return (
+    <View style={styles.unlock}>
+      <Text style={styles.unlockText} numberOfLines={1}>
+        🔒 {completed} / {needed} {category}
+      </Text>
+      <ProgressBar
+        fraction={completed / needed}
+        fill={`linear-gradient(90deg, ${color} 0%, ${color} 100%)`}
+        height={8}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     padding: spacing.lg,
-    gap: spacing.sm,
+    gap: spacing.xl,
   },
-  coins: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.text,
-    textAlign: 'right',
-    marginBottom: spacing.sm,
-  },
-  row: {
+  hero: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: 10,
+    padding: spacing.lg,
+    borderRadius: radius.xl,
+    backgroundImage: gradients.hero,
+    ...shadows.raised,
+  },
+  heroText: {
+    flex: 1,
+    gap: spacing.xs,
+  },
+  heroTitle: {
+    ...type.title,
+    color: colors.onColor,
+  },
+  heroSubtitle: {
+    ...type.caption,
+    color: colors.onColor,
+    opacity: 0.9,
+  },
+  section: {
+    gap: spacing.md,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: spacing.md,
+  },
+  card: {
+    width: '47.5%',
+    alignItems: 'center',
+    gap: spacing.xs,
     padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: 2,
+    backgroundColor: colors.surface,
+    ...shadows.card,
+  },
+  ownedBadge: {
+    position: 'absolute',
+    top: spacing.sm,
+    right: spacing.sm,
+    backgroundColor: colors.success,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+  },
+  ownedText: {
+    fontFamily: fonts.extrabold,
+    fontSize: 12,
+    color: colors.onColor,
+  },
+  emojiBubble: {
+    width: 76,
+    height: 76,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.xs,
   },
   emoji: {
-    fontSize: 32,
+    fontSize: 44,
   },
   locked: {
     opacity: 0.3,
   },
-  text: {
-    flex: 1,
-  },
   name: {
-    fontSize: 16,
+    ...type.heading,
     color: colors.text,
   },
-  detail: {
-    fontSize: 13,
-    color: colors.muted,
+  rarity: {
+    ...type.label,
+    fontSize: 11,
   },
   buy: {
-    backgroundColor: colors.primary,
-    borderRadius: 8,
-    paddingVertical: spacing.sm,
+    alignSelf: 'stretch',
+    marginTop: spacing.sm,
+    paddingVertical: spacing.sm + 2,
     paddingHorizontal: spacing.md,
   },
-  disabled: {
-    opacity: 0.4,
+  unlock: {
+    alignSelf: 'stretch',
+    gap: spacing.xs + 2,
+    marginTop: spacing.sm,
+    paddingVertical: spacing.sm,
   },
-  buyLabel: {
-    color: '#FFFFFF',
-    fontWeight: '600',
+  unlockText: {
+    ...type.caption,
+    fontFamily: fonts.bold,
+    color: colors.muted,
+    textAlign: 'center',
   },
 });
