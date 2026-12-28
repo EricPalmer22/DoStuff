@@ -40,3 +40,14 @@ Updates reach installed preview builds the next time the app is opened. They car
 only. The runtime version follows the native fingerprint, so after a native change (a new
 native package or a config plugin change) an update only reaches builds made after that change:
 make a new build first.
+
+## Friends (social server)
+
+The app talks to a small Express + SQLite server in `server/` (see `server/README.md` to run and
+deploy it). The request and response types live in `shared/social.ts`, used by both sides.
+
+It's deployed like KandiMaker and DiaCalc, with pm2 behind nginx at `https://dostuff.kandimaker.com`:
+see `server/DEPLOY.md`. The app's server address is `API_URL` in `src/config/social.ts`.
+
+Only a public snapshot leaves the phone: the companion, the room, streak, level and today's
+points, plus a week of activity. Task titles are shared only if the user turns that on.

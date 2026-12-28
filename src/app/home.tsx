@@ -10,12 +10,12 @@ import { Room } from '@/components/room';
 import { SectionHeader } from '@/components/section-header';
 import { colors, fonts, radius, shadows, spacing, type } from '@/components/theme';
 import { placeItem } from '@/db/inventory';
-import { catalogItem, expiresOn, isExpired } from '@/game/catalog';
+import { catalogItem, expiresOn } from '@/game/catalog';
 import { SPECIES, type Mood } from '@/game/companion';
 import { daysBetween } from '@/domain/day';
 import type { DayKey } from '@/domain/types';
 import { useCompanion } from '@/hooks/use-companion';
-import { useInventory } from '@/hooks/use-inventory';
+import { useHomeItems } from '@/hooks/use-inventory';
 import { useToday } from '@/hooks/use-today';
 
 const MOOD_LABELS: Record<Mood, string> = {
@@ -28,10 +28,7 @@ const MOOD_LABELS: Record<Mood, string> = {
 export default function HomeScreen() {
   const today = useToday();
   const { companion, stage, mood, overdueChores } = useCompanion();
-  const items = useInventory().filter((item) => {
-    const catalogEntry = catalogItem(item.itemId);
-    return !catalogEntry || !isExpired(catalogEntry, item.acquiredDay, today);
-  });
+  const items = useHomeItems();
   const placedItems = items.filter((item) => item.x !== null);
   const storedItems = items.filter((item) => item.x === null);
 

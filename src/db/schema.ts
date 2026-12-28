@@ -77,6 +77,17 @@ export const settings = sqliteTable('settings', {
   vibration: text('vibration').$type<VibrationSetting>().notNull().default('all'),
   /** A morning alert on the day a long-interval chore (every 2+ weeks) comes due. */
   choreReminders: integer('chore_reminders', { mode: 'boolean' }).notNull().default(false),
+  /** Friends see task titles only when this is on; otherwise just the category. */
+  shareTaskTitles: integer('share_task_titles', { mode: 'boolean' }).notNull().default(false),
+});
+
+/** The social account on this phone, if one has been made. A single row. */
+export const account = sqliteTable('account', {
+  id: integer('id').primaryKey(),
+  userId: text('user_id').notNull(),
+  token: text('token').notNull(),
+  displayName: text('display_name').notNull(),
+  recoveryCode: text('recovery_code'),
 });
 
 export type Category = typeof categories.$inferSelect;
@@ -84,5 +95,6 @@ export type Task = typeof tasks.$inferSelect;
 export type NewTask = typeof tasks.$inferInsert;
 export type TaskEvent = typeof taskEvents.$inferSelect;
 export type Companion = typeof companions.$inferSelect;
+export type Account = typeof account.$inferSelect;
 export type InventoryItem = typeof inventory.$inferSelect;
 export type Settings = typeof settings.$inferSelect;

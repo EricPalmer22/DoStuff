@@ -17,6 +17,7 @@ import { colors, fonts } from '@/components/theme';
 import { db } from '@/db/client';
 import migrations from '@/db/migrations/migrations';
 import { useReminderSync } from '@/hooks/use-reminder-sync';
+import { useSocialSync } from '@/hooks/use-social-sync';
 import { useTrophyAwards } from '@/hooks/use-trophy-awards';
 import { useWidgetSync } from '@/hooks/use-widget-sync';
 import { TodayProvider } from '@/hooks/use-today';
@@ -69,6 +70,8 @@ export default function RootLayout() {
           <Stack.Screen name="gift" options={{ title: 'Daily gift', presentation: 'modal' }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
           <Stack.Screen name="stats" options={{ title: 'Stats' }} />
+          <Stack.Screen name="friends/index" options={{ title: 'Friends' }} />
+          <Stack.Screen name="join/[code]" options={{ title: 'Invite' }} />
           <Stack.Screen name="welcome" options={{ headerShown: false }} />
         </Stack>
         <CelebrationToast />
@@ -78,11 +81,12 @@ export default function RootLayout() {
   );
 }
 
-/** Keeps what is derived from the data in step with it: reminders, the widget and trophies. */
+/** Keeps what is derived from the data in step with it: reminders, widget, trophies, friends. */
 function BackgroundSync() {
   useReminderSync();
   useWidgetSync();
   useTrophyAwards();
+  useSocialSync();
   return null;
 }
 

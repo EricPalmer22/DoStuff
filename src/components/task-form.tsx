@@ -1,7 +1,7 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { format } from 'date-fns';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
 
 import { EFFORT_POINTS } from '@/config/balance';
@@ -15,6 +15,7 @@ import { Button } from './button';
 import { Card } from './card';
 import { Chip } from './chip';
 import { PressableScale } from './pressable-scale';
+import { TextField } from './text-field';
 import { categoryColor, colors, effortColors, fonts, radius, spacing, type } from './theme';
 
 export type TaskFormValues = Omit<NewTask, 'id' | 'active' | 'createdAt'>;
@@ -134,7 +135,7 @@ export function TaskForm({ task, categories, today, onSubmit }: TaskFormProps) {
       <Animated.View entering={FadeInDown}>
         <Card>
           <Field label="What needs doing?">
-            <FormInput value={title} onChangeText={setTitle} placeholder="Change water filter" />
+            <TextField value={title} onChangeText={setTitle} placeholder="Change water filter" />
           </Field>
 
           <Field label="Category">
@@ -189,7 +190,7 @@ export function TaskForm({ task, categories, today, onSubmit }: TaskFormProps) {
             <Animated.View entering={FadeIn}>
               <Field label="Every">
                 <View style={styles.chips}>
-                  <FormInput
+                  <TextField
                     value={every}
                     onChangeText={setEvery}
                     keyboardType="number-pad"
@@ -212,7 +213,7 @@ export function TaskForm({ task, categories, today, onSubmit }: TaskFormProps) {
             <Animated.View entering={FadeIn}>
               <Field label="Times per week">
                 <View style={styles.chips}>
-                  <FormInput
+                  <TextField
                     value={times}
                     onChangeText={setTimes}
                     keyboardType="number-pad"
@@ -263,7 +264,7 @@ export function TaskForm({ task, categories, today, onSubmit }: TaskFormProps) {
       <Animated.View entering={FadeInDown.delay(120)} layout={LinearTransition}>
         <Card>
           <Field label="Notes">
-            <FormInput
+            <TextField
               value={notes}
               onChangeText={setNotes}
               placeholder="Anything to remember?"
@@ -287,21 +288,6 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       <Text style={styles.label}>{label}</Text>
       {children}
     </View>
-  );
-}
-
-/** A TextInput with a soft fill that lights up with a primary ring while focused. */
-function FormInput({ style, ...props }: TextInputProps) {
-  const [focused, setFocused] = useState(false);
-
-  return (
-    <TextInput
-      {...props}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      placeholderTextColor={colors.muted}
-      style={[styles.input, focused && styles.inputFocused, style]}
-    />
   );
 }
 
@@ -348,21 +334,6 @@ const styles = StyleSheet.create({
     ...type.caption,
     flex: 1,
     color: colors.muted,
-  },
-  input: {
-    ...type.body,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 2,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    color: colors.text,
-  },
-  inputFocused: {
-    backgroundColor: colors.surface,
-    borderColor: colors.primary,
-    boxShadow: `0 0 0 4px ${colors.primarySoft}`,
   },
   numberInput: {
     width: 64,

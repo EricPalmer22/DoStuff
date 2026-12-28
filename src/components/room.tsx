@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import type { PlacedItem } from '@shared/social';
+
 import type { InventoryItem, Task } from '@/db/schema';
 import { placeItem, putAwayItem } from '@/db/inventory';
 import { completeTask } from '@/db/tasks';
@@ -77,6 +79,48 @@ export function Room({ creature, happy, placedItems, overdueChores, today }: Roo
   );
 }
 
+interface RoomViewProps {
+  creature: string;
+  happy: boolean;
+  items: PlacedItem[];
+  clutter: number;
+}
+
+/** A look-only version of the room, for visiting a friend's home. */
+export function RoomView({ creature, happy, items, clutter }: RoomViewProps) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const position = (x: number, y: number) => ({
+    left: x * size.width - ITEM_SIZE / 2,
+    top: y * size.height - ITEM_SIZE / 2,
+  });
+
+  return (
+    <View style={styles.room} onLayout={(event) => setSize(event.nativeEvent.layout)}>
+      <View style={styles.wall} />
+      <View style={styles.floor} />
+
+      {size.width > 0 && (
+        <>
+          {clutterFor(Array.from({ length: clutter }, (_, i) => i)).map((piece) => (
+            <View key={piece.taskId} style={[styles.clutter, position(piece.x, piece.y)]}>
+              <Text style={styles.clutterEmoji}>{piece.emoji}</Text>
+            </View>
+          ))}
+          {items.map((item, index) => (
+            <Text key={index} style={[styles.item, position(item.x, item.y)]}>
+              {catalogItem(item.itemId)?.emoji ?? '❓'}
+            </Text>
+          ))}
+        </>
+      )}
+
+      <Bouncing active={happy} style={styles.creature}>
+        <Text style={styles.creatureEmoji}>{creature}</Text>
+      </Bouncing>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   room: {
     aspectRatio: 0.9,
@@ -113,5 +157,12 @@ const styles = StyleSheet.create({
   },
   clutterEmoji: {
     fontSize: 32,
+  },
+  item: {
+    position: 'absolute',
+    width: ITEM_SIZE,
+    height: ITEM_SIZE,
+    fontSize: 40,
+    textAlign: 'center',
   },
 });

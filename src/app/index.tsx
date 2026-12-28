@@ -73,6 +73,9 @@ export default function TodayScreen() {
           headerRight: () => (
             <View style={styles.headerButtons}>
               {__DEV__ && <HeaderButton label="Day +1" onPress={advanceDay} />}
+              <Link href="/friends" asChild>
+                <HeaderButton label="👥" />
+              </Link>
               <Link href="/stats" asChild>
                 <HeaderButton label="📊" />
               </Link>
