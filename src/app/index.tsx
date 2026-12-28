@@ -1,17 +1,83 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Link, Stack } from 'expo-router';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { HeaderButton } from '@/components/header-button';
+import { TaskRow } from '@/components/task-row';
+import { colors, spacing } from '@/components/theme';
+import type { Task } from '@/db/schema';
+import { groupTasksForToday } from '@/domain/today';
+import { useActiveTasks, useCategories } from '@/hooks/use-tasks';
+import { useToday } from '@/hooks/use-today';
 
 export default function TodayScreen() {
+  const today = useToday();
+  const tasks = useActiveTasks();
+  const categories = useCategories();
+  const groups = groupTasksForToday(tasks, today);
+  const nothingDue = groups.overdue.length === 0 && groups.dueToday.length === 0;
+
+  const renderSection = (title: string, sectionTasks: Task[]) =>
+    sectionTasks.length > 0 && (
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>{title}</Text>
+        {sectionTasks.map((task) => (
+          <TaskRow
+            key={task.id}
+            task={task}
+            category={categories.find((c) => c.id === task.categoryId)}
+            today={today}
+          />
+        ))}
+      </View>
+    );
+
   return (
-    <View style={styles.container}>
-      <Text>Today</Text>
-    </View>
+    <ScrollView contentContainerStyle={styles.container}>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <View style={styles.headerButtons}>
+              <Link href="/tasks" asChild>
+                <HeaderButton label="All" />
+              </Link>
+              <Link href="/tasks/new" asChild>
+                <HeaderButton label="+ New" />
+              </Link>
+            </View>
+          ),
+        }}
+      />
+
+      {nothingDue && <Text style={styles.empty}>Nothing due today.</Text>}
+      {renderSection('Overdue', groups.overdue)}
+      {renderSection('Today', groups.dueToday)}
+      {renderSection('Coming up', groups.upcoming)}
+      {renderSection('Anytime', groups.anytime)}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    padding: spacing.lg,
+    gap: spacing.xl,
+  },
+  section: {
+    gap: spacing.sm,
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.muted,
+    textTransform: 'uppercase',
+  },
+  empty: {
+    textAlign: 'center',
+    color: colors.muted,
+    marginTop: spacing.xl,
+  },
+  headerButtons: {
+    flexDirection: 'row',
+    gap: spacing.md,
   },
 });

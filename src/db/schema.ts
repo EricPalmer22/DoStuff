@@ -1,0 +1,41 @@
+import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+
+import type { CategoryKind, DayKey, Effort, Recurrence, TaskEventType } from '@/domain/types';
+
+export const categories = sqliteTable('categories', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull(),
+  kind: text('kind').$type<CategoryKind>().notNull(),
+});
+
+export const tasks = sqliteTable('tasks', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  title: text('title').notNull(),
+  notes: text('notes').notNull().default(''),
+  categoryId: integer('category_id')
+    .notNull()
+    .references(() => categories.id),
+  effort: text('effort').$type<Effort>().notNull(),
+  recurrence: text('recurrence', { mode: 'json' }).$type<Recurrence>().notNull(),
+  nextDueDay: text('next_due_day').$type<DayKey>(),
+  active: integer('active', { mode: 'boolean' }).notNull().default(true),
+  createdAt: integer('created_at', { mode: 'timestamp' })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+export const taskEvents = sqliteTable('task_events', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  taskId: integer('task_id')
+    .notNull()
+    .references(() => tasks.id),
+  type: text('type').$type<TaskEventType>().notNull(),
+  day: text('day').$type<DayKey>().notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp' })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+export type Category = typeof categories.$inferSelect;
+export type Task = typeof tasks.$inferSelect;
+export type NewTask = typeof tasks.$inferInsert;

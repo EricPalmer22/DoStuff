@@ -7,3 +7,6 @@ export const EFFORT_POINTS: Record<Effort, number> = {
   large: 40,
   epic: 80,
 };
+
+/** Completions before this hour count toward the previous day. */
+export const DAY_ROLLOVER_HOUR = 4;
