@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/empty-state';
 import { ProgressBar } from '@/components/progress-bar';
 import { RoomView } from '@/components/room';
 import { colors, fonts, gradients, radius, shadows, spacing, type } from '@/components/theme';
+import { DEFAULT_LOOK } from '@/game/room-styles';
 import { useRemote } from '@/hooks/use-remote';
 import { useToday } from '@/hooks/use-today';
 import { api } from '@/services/api';
@@ -57,6 +58,7 @@ export default function FriendHomeScreen() {
               }
               items={snapshot.room}
               clutter={snapshot.clutter}
+              look={snapshot.look ?? DEFAULT_LOOK}
             />
           </View>
           {snapshot.companion && (

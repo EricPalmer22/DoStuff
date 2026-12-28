@@ -14,6 +14,7 @@ export const snapshotSchema: z.ZodType<ProfileSnapshot> = z.object({
     .object({ species: shortText, name: shortText, stage: count, mood: shortText })
     .nullable(),
   room: z.array(z.object({ itemId: shortText, x: z.number(), y: z.number() })).max(100),
+  look: z.object({ wall: shortText, floor: shortText, rug: shortText }).optional(),
   clutter: count,
   streak: count,
   longestStreak: count,

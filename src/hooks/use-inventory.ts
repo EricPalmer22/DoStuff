@@ -11,12 +11,12 @@ export function useInventory() {
   return useLiveQuery(db.select().from(inventory)).data;
 }
 
-/** Items still in the home: everything except temporary treats past their days. */
+/** Decor still in the home: everything except room styles and temporary treats past their days. */
 export function useHomeItems() {
   const today = useToday();
   return useInventory().filter((item) => {
     const catalogEntry = catalogItem(item.itemId);
-    return !catalogEntry || !isExpired(catalogEntry, item.acquiredDay, today);
+    return catalogEntry !== undefined && !isExpired(catalogEntry, item.acquiredDay, today);
   });
 }
 

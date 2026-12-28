@@ -16,6 +16,7 @@ import { daysBetween } from '@/domain/day';
 import type { DayKey } from '@/domain/types';
 import { useCompanion } from '@/hooks/use-companion';
 import { useHomeItems } from '@/hooks/use-inventory';
+import { useRoomLook } from '@/hooks/use-settings';
 import { useToday } from '@/hooks/use-today';
 
 const MOOD_LABELS: Record<Mood, string> = {
@@ -29,6 +30,7 @@ export default function HomeScreen() {
   const today = useToday();
   const { companion, stage, mood, overdueChores } = useCompanion();
   const items = useHomeItems();
+  const look = useRoomLook();
   const placedItems = items.filter((item) => item.x !== null);
   const storedItems = items.filter((item) => item.x === null);
 
@@ -69,6 +71,7 @@ export default function HomeScreen() {
           placedItems={placedItems}
           overdueChores={overdueChores}
           today={today}
+          look={look}
         />
       </View>
 

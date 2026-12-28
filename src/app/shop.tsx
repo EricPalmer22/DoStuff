@@ -16,7 +16,9 @@ import {
   type,
   rarityColors,
 } from '@/components/theme';
+import { surface } from '@/components/room-backdrop';
 import { buyItem } from '@/db/inventory';
+import { applyRoomStyle } from '@/db/settings';
 import { CATALOG, isExpired, isUnlocked, type CatalogItem } from '@/game/catalog';
 import {
   daysLeftInSeason,
@@ -26,11 +28,18 @@ import {
   seasonalItems,
   weeklyStock,
 } from '@/game/shop';
+import { stylesFor, type RoomPart, type RoomStyle } from '@/game/room-styles';
 import { useCompletedByCategory } from '@/hooks/use-collection';
 import { useCoins, useInventory } from '@/hooks/use-inventory';
+import { useRoomLook } from '@/hooks/use-settings';
 import { useToday } from '@/hooks/use-today';
 
 const UNLOCKABLES = CATALOG.filter((item) => item.unlock);
+const MAKEOVER: { part: RoomPart; title: string }[] = [
+  { part: 'wall', title: '🖼️ Wallpaper' },
+  { part: 'floor', title: '🪵 Floors' },
+  { part: 'rug', title: '🧶 Rugs' },
+];
 
 export default function ShopScreen() {
   const today = useToday();
@@ -73,7 +82,73 @@ export default function ShopScreen() {
           </View>
         </View>
       ))}
+
+      {MAKEOVER.map(({ part, title }) => (
+        <View key={part} style={styles.section}>
+          <SectionHeader title={title} right={<Text style={styles.note}>Yours to keep</Text>} />
+          <View style={styles.grid}>
+            {stylesFor(part).map((option, index) => (
+              <StyleCard key={option.id} option={option} index={index} />
+            ))}
+          </View>
+        </View>
+      ))}
     </ScrollView>
+  );
+}
+
+interface StyleCardProps {
+  option: RoomStyle;
+  index: number;
+}
+
+/** A wallpaper, floor or rug. Buying one puts it in the room right away. */
+function StyleCard({ option, index }: StyleCardProps) {
+  const today = useToday();
+  const coins = useCoins();
+  const items = useInventory();
+  const look = useRoomLook();
+  const owned = option.price === 0 || items.some((item) => item.itemId === option.id);
+  const inUse = look[option.part] === option.id;
+
+  function buy() {
+    buyItem(option.id, option.price, today);
+    applyRoomStyle(option);
+  }
+
+  return (
+    <Animated.View
+      entering={FadeInDown.delay(index * 40).springify()}
+      style={[styles.card, { borderColor: inUse ? colors.success : colors.border }]}
+    >
+      <View
+        style={[
+          styles.swatch,
+          surface(option),
+          option.part === 'rug' && [styles.rugSwatch, { borderColor: option.trim }],
+        ]}
+      />
+      <Text style={styles.name} numberOfLines={1}>
+        {option.name}
+      </Text>
+      {owned ? (
+        <Button
+          label={inUse ? '✓ In use' : 'Use'}
+          variant="secondary"
+          onPress={() => applyRoomStyle(option)}
+          disabled={inUse}
+          style={styles.buy}
+        />
+      ) : (
+        <Button
+          label={`🪙 ${option.price}`}
+          variant="gold"
+          onPress={buy}
+          disabled={coins < option.price}
+          style={styles.buy}
+        />
+      )}
+    </Animated.View>
   );
 }
 
@@ -232,6 +307,17 @@ const styles = StyleSheet.create({
   },
   emoji: {
     fontSize: 44,
+  },
+  swatch: {
+    width: '100%',
+    height: 76,
+    borderRadius: radius.md,
+    marginBottom: spacing.xs,
+  },
+  rugSwatch: {
+    width: '80%',
+    borderRadius: radius.pill,
+    borderWidth: 4,
   },
   locked: {
     opacity: 0.3,

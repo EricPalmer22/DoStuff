@@ -17,7 +17,7 @@ import { useAccount } from './use-account';
 import { useCompanion } from './use-companion';
 import { useHomeItems } from './use-inventory';
 import { useProgress } from './use-progress';
-import { useSettings } from './use-settings';
+import { useRoomLook, useSettings } from './use-settings';
 import { useToday } from './use-today';
 
 /**
@@ -32,6 +32,7 @@ export function useSocialSync() {
   const { loaded, dailyPoints, todayPoints, streak, level } = useProgress();
   const { companion, stage, mood, overdueChores } = useCompanion();
   const homeItems = useHomeItems();
+  const look = useRoomLook();
   const completions = useLiveQuery(
     db
       .select({
@@ -67,6 +68,7 @@ export function useSocialSync() {
     room: homeItems
       .filter((item) => item.x !== null && item.y !== null)
       .map((item) => ({ itemId: item.itemId, x: item.x ?? 0, y: item.y ?? 0 })),
+    look,
     clutter: overdueChores.length,
     streak: streak.current,
     longestStreak: streak.longest,

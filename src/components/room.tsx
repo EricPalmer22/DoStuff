@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { PlacedItem } from '@shared/social';
+import type { PlacedItem, RoomLook } from '@shared/social';
 
 import type { InventoryItem, Task } from '@/db/schema';
 import { placeItem, putAwayItem } from '@/db/inventory';
@@ -12,6 +12,7 @@ import { clutterFor } from '@/game/clutter';
 
 import { Bouncing } from './bouncing';
 import { DraggableItem, ITEM_SIZE } from './draggable-item';
+import { RoomBackdrop } from './room-backdrop';
 import { spacing } from './theme';
 
 interface RoomProps {
@@ -20,10 +21,11 @@ interface RoomProps {
   placedItems: InventoryItem[];
   overdueChores: Task[];
   today: DayKey;
+  look: RoomLook;
 }
 
 /** The companion's room. Drag items to move them, or below the room to put them away. */
-export function Room({ creature, happy, placedItems, overdueChores, today }: RoomProps) {
+export function Room({ creature, happy, placedItems, overdueChores, today, look }: RoomProps) {
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   function confirmChore(task: Task) {
@@ -35,8 +37,7 @@ export function Room({ creature, happy, placedItems, overdueChores, today }: Roo
 
   return (
     <View style={styles.room} onLayout={(event) => setSize(event.nativeEvent.layout)}>
-      <View style={styles.wall} />
-      <View style={styles.floor} />
+      <RoomBackdrop look={look} />
 
       {size.width > 0 && (
         <>
@@ -84,10 +85,11 @@ interface RoomViewProps {
   happy: boolean;
   items: PlacedItem[];
   clutter: number;
+  look: RoomLook;
 }
 
 /** A look-only version of the room, for visiting a friend's home. */
-export function RoomView({ creature, happy, items, clutter }: RoomViewProps) {
+export function RoomView({ creature, happy, items, clutter, look }: RoomViewProps) {
   const [size, setSize] = useState({ width: 0, height: 0 });
   const position = (x: number, y: number) => ({
     left: x * size.width - ITEM_SIZE / 2,
@@ -96,8 +98,7 @@ export function RoomView({ creature, happy, items, clutter }: RoomViewProps) {
 
   return (
     <View style={styles.room} onLayout={(event) => setSize(event.nativeEvent.layout)}>
-      <View style={styles.wall} />
-      <View style={styles.floor} />
+      <RoomBackdrop look={look} />
 
       {size.width > 0 && (
         <>
@@ -126,18 +127,6 @@ const styles = StyleSheet.create({
     aspectRatio: 0.9,
     borderRadius: 12,
     overflow: 'visible',
-  },
-  wall: {
-    flex: 55,
-    backgroundColor: '#F3E9DC',
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
-  },
-  floor: {
-    flex: 45,
-    backgroundColor: '#C8A27A',
-    borderBottomLeftRadius: 12,
-    borderBottomRightRadius: 12,
   },
   creature: {
     position: 'absolute',

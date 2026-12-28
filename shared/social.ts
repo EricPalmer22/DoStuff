@@ -48,12 +48,21 @@ export interface PlacedItem {
   y: number;
 }
 
+/** Room style ids for the wallpaper, floor and rug. */
+export interface RoomLook {
+  wall: string;
+  floor: string;
+  rug: string;
+}
+
 /** PUT /me/snapshot: replaces the user's public profile. */
 export interface ProfileSnapshot {
   /** The day the snapshot describes, so viewers can tell when it's stale. */
   day: DayKey;
   companion: { species: string; name: string; stage: number; mood: string } | null;
   room: PlacedItem[];
+  /** Missing from apps older than room styles. */
+  look?: RoomLook;
   /** Pieces of clutter from overdue chores. */
   clutter: number;
   streak: number;

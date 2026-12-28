@@ -79,6 +79,9 @@ export const settings = sqliteTable('settings', {
   choreReminders: integer('chore_reminders', { mode: 'boolean' }).notNull().default(false),
   /** Friends see task titles only when this is on; otherwise just the category. */
   shareTaskTitles: integer('share_task_titles', { mode: 'boolean' }).notNull().default(false),
+  roomWall: text('room_wall').notNull().default('wall-midnight'),
+  roomFloor: text('room_floor').notNull().default('floor-oak'),
+  roomRug: text('room_rug').notNull().default('rug-plum'),
 });
 
 /** The social account on this phone, if one has been made. A single row. */

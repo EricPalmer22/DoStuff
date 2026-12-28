@@ -92,6 +92,13 @@
       "when": 1798489746080,
       "tag": "0012_social",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1798495314601,
+      "tag": "0013_room_styles",
+      "breakpoints": true
     }
   ]
 }

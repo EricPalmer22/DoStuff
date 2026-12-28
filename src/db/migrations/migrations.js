@@ -14,6 +14,7 @@ import m0009 from './0009_rename_exercise.sql';
 import m0010 from './0010_event_target_reached.sql';
 import m0011 from './0011_undo_and_chore_reminders.sql';
 import m0012 from './0012_social.sql';
+import m0013 from './0013_room_styles.sql';
 
   export default {
     journal,
@@ -30,7 +31,8 @@ m0008,
 m0009,
 m0010,
 m0011,
-m0012
+m0012,
+m0013
     }
   }
   
