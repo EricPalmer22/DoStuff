@@ -37,7 +37,10 @@ export default function SettingsScreen() {
 
   if (!settings) return null;
 
-  async function toggleReminder(key: 'morningReminder' | 'eveningReminder', enabled: boolean) {
+  async function toggleReminder(
+    key: 'morningReminder' | 'eveningReminder' | 'choreReminders',
+    enabled: boolean,
+  ) {
     if (enabled && !(await requestNotificationPermission())) {
       Alert.alert(
         'Notifications are off',
@@ -101,6 +104,22 @@ export default function SettingsScreen() {
             onToggle={(enabled) => toggleReminder('eveningReminder', enabled)}
             onChangeTime={(minutes) => updateSettings({ eveningMinutes: minutes })}
           />
+          <View style={styles.divider} />
+          <View style={styles.row}>
+            <RowIcon icon="🧰" tint={colors.freezeSoft} />
+            <View style={styles.rowText}>
+              <Text style={styles.title}>Chore alerts</Text>
+              <Text style={styles.caption}>
+                A heads-up at the morning time when a chore that repeats every 2+ weeks is due.
+              </Text>
+            </View>
+            <Switch
+              value={settings.choreReminders}
+              onValueChange={(enabled) => toggleReminder('choreReminders', enabled)}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={colors.surface}
+            />
+          </View>
         </Card>
       </View>
 

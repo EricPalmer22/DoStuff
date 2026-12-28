@@ -38,6 +38,7 @@ The game layer only _reads_ the task engine's output (events, streak, level, ove
   - Hobby → art and decor
   - Self care → toys and outfits for the companion
 - **Daily gift 🎁:** hitting the daily goal unlocks a gift box with a random item. Rarer items are less likely (common 70 / rare 25 / epic 5). It must be opened that day. Gifts are never temporary, and seasonal items can only drop during their month. Some collectibles (🦆 🌈 👑 …) can only come from gifts. This is the surprise mechanic.
+- **Streak trophies:** 🥉 30 days, 🥈 100 days and 🏆 365 days. They're awarded once your longest streak reaches each mark and stay forever, even if a later streak breaks. They can't be bought or gifted.
 - **Collection screen:** every lasting item, grouped into everyday items and the 12 monthly sets, starting from the current month. Owned items are shown, and unowned ones as silhouettes that say where to get them. Temporary treats don't count toward the collection.
 
 ## New data

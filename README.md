@@ -22,9 +22,21 @@ src/config/      tunable numbers (points, goals, freeze rules)
 ## Commands
 
 ```bash
-npm start            # dev server; scan the QR code with Expo Go on Android
+npm start            # dev server for the development build
 npm test             # unit tests
 npm run typecheck
 npm run lint
 npm run format
 ```
+
+## Builds and updates
+
+```bash
+npx eas-cli@latest build --platform android --profile preview   # standalone APK
+npx eas-cli@latest update --channel preview --message "What changed"   # ship JS changes
+```
+
+Updates reach installed preview builds the next time the app is opened. They carry JavaScript
+only. The runtime version follows the native fingerprint, so after a native change (a new
+native package or a config plugin change) an update only reaches builds made after that change:
+make a new build first.

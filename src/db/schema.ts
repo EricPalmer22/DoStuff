@@ -36,6 +36,8 @@ export const taskEvents = sqliteTable('task_events', {
   effort: text('effort').$type<Effort>().notNull().default('small'),
   /** True for the completion that met a "times a week" target. */
   targetReached: integer('target_reached', { mode: 'boolean' }).notNull().default(false),
+  /** The task's due day before this event, so a completion can be undone. */
+  previousDueDay: text('previous_due_day').$type<DayKey>(),
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -53,7 +55,7 @@ export const companions = sqliteTable('companions', {
 export const inventory = sqliteTable('inventory', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   itemId: text('item_id').notNull(),
-  source: text('source').$type<'shop' | 'gift'>().notNull().default('shop'),
+  source: text('source').$type<'shop' | 'gift' | 'trophy'>().notNull().default('shop'),
   pricePaid: integer('price_paid').notNull(),
   acquiredDay: text('acquired_day').$type<DayKey>().notNull(),
   x: real('x'),
@@ -73,11 +75,14 @@ export const settings = sqliteTable('settings', {
     .default(20 * 60),
   onboarded: integer('onboarded', { mode: 'boolean' }).notNull().default(false),
   vibration: text('vibration').$type<VibrationSetting>().notNull().default('all'),
+  /** A morning alert on the day a long-interval chore (every 2+ weeks) comes due. */
+  choreReminders: integer('chore_reminders', { mode: 'boolean' }).notNull().default(false),
 });
 
 export type Category = typeof categories.$inferSelect;
 export type Task = typeof tasks.$inferSelect;
 export type NewTask = typeof tasks.$inferInsert;
 export type TaskEvent = typeof taskEvents.$inferSelect;
+export type Companion = typeof companions.$inferSelect;
 export type InventoryItem = typeof inventory.$inferSelect;
 export type Settings = typeof settings.$inferSelect;

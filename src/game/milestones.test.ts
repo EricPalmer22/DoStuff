@@ -1,6 +1,14 @@
 import { milestonesBetween, vibrationFor, type ProgressSnapshot } from './milestones';
 
-const START: ProgressSnapshot = { xp: 80, level: 1, todayPoints: 40, streak: 2, doneToday: false };
+const START: ProgressSnapshot = {
+  xp: 80,
+  level: 1,
+  todayPoints: 40,
+  streak: 2,
+  longestStreak: 2,
+  doneToday: false,
+  targetsHit: 0,
+};
 
 describe('milestonesBetween', () => {
   test('nothing to celebrate when nothing changed', () => {
@@ -8,7 +16,7 @@ describe('milestonesBetween', () => {
   });
 
   test('a completion that keeps the streak, hits the goal and levels up', () => {
-    const after = { xp: 120, level: 2, todayPoints: 80, streak: 3, doneToday: true };
+    const after = { ...START, xp: 120, level: 2, todayPoints: 80, streak: 3, doneToday: true };
 
     expect(milestonesBetween(START, after, 'Pip').map((m) => m.message)).toEqual([
       '+40 XP',
@@ -32,6 +40,15 @@ describe('milestonesBetween', () => {
     const nextDay = { ...START, todayPoints: 0, doneToday: false };
 
     expect(milestonesBetween(START, nextDay, 'Pip')).toEqual([]);
+  });
+
+  test('a met weekly target and a streak trophy are celebrated', () => {
+    const before = { ...START, streak: 29, longestStreak: 29 };
+    const after = { ...before, streak: 30, longestStreak: 30, doneToday: true, targetsHit: 1 };
+    const messages = milestonesBetween(before, after, 'Pip').map((m) => m.message);
+
+    expect(messages).toContain('Weekly target hit! 🎯 Bonus points');
+    expect(messages).toContain('🥉 Trophy earned: 30-day medal!');
   });
 });
 

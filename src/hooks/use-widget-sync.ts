@@ -1,9 +1,6 @@
 import { useEffect } from 'react';
 
-import { DAILY_GOAL_POINTS } from '@/config/balance';
-import { SPECIES } from '@/game/companion';
-import { updateTodayWidget } from '@/services/widget';
-import type { TodayWidgetProps } from '@/widgets/today-widget';
+import { todayWidgetProps, updateTodayWidget } from '@/services/widget';
 
 import { useCompanion } from './use-companion';
 import { useProgress } from './use-progress';
@@ -14,20 +11,11 @@ import { useToday } from './use-today';
 export function useWidgetSync() {
   const today = useToday();
   const tasks = useActiveTasks();
-  const { loaded, todayPoints, streak } = useProgress();
-  const { companion, stage } = useCompanion();
-
-  const props: TodayWidgetProps = {
-    creature: companion ? SPECIES[companion.species].stages[stage.index] : '🥚',
-    streak: streak.current,
-    doneToday: streak.doneToday,
-    todayPoints,
-    dailyGoal: DAILY_GOAL_POINTS,
-    dueCount: tasks.filter((task) => task.nextDueDay !== null && task.nextDueDay <= today).length,
-  };
+  const { loaded, dailyPoints } = useProgress();
+  const { companion } = useCompanion();
 
   // Compare by content, so the widget only updates when what it shows changes.
-  const snapshot = JSON.stringify(props);
+  const snapshot = JSON.stringify(todayWidgetProps({ today, tasks, dailyPoints, companion }));
   useEffect(() => {
     if (loaded) updateTodayWidget(JSON.parse(snapshot));
   }, [loaded, snapshot]);

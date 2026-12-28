@@ -1,4 +1,4 @@
-import { and, count, eq, gte } from 'drizzle-orm';
+import { and, count, eq, gt, gte } from 'drizzle-orm';
 
 import type { TaskTemplate } from '@/config/task-templates';
 import { weekStart } from '@/domain/day';
@@ -53,12 +53,44 @@ function resolveTask(task: Task, type: TaskEventType, today: DayKey) {
 
   db.transaction((tx) => {
     tx.insert(taskEvents)
-      .values({ taskId: task.id, type, day: today, effort: task.effort, targetReached })
+      .values({
+        taskId: task.id,
+        type,
+        day: today,
+        effort: task.effort,
+        targetReached,
+        previousDueDay: task.nextDueDay,
+      })
       .run();
     tx.update(tasks)
       .set(next === null ? { active: false } : { nextDueDay: next })
       .where(eq(tasks.id, task.id))
       .run();
+  });
+}
+
+/**
+ * Takes back a completion: deletes its event and, if it was the task's latest event, puts the
+ * task back the way it was (due again, and active if it was a one-off).
+ */
+export function undoCompletion(eventId: number) {
+  const event = db.select().from(taskEvents).where(eq(taskEvents.id, eventId)).get();
+  if (!event) return;
+
+  const laterEvent = db
+    .select({ id: taskEvents.id })
+    .from(taskEvents)
+    .where(and(eq(taskEvents.taskId, event.taskId), gt(taskEvents.id, event.id)))
+    .get();
+
+  db.transaction((tx) => {
+    tx.delete(taskEvents).where(eq(taskEvents.id, eventId)).run();
+    if (!laterEvent) {
+      tx.update(tasks)
+        .set({ active: true, nextDueDay: event.previousDueDay })
+        .where(eq(tasks.id, event.taskId))
+        .run();
+    }
   });
 }
 

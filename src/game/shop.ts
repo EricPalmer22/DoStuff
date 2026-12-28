@@ -65,6 +65,7 @@ export function giftPool(today: DayKey, completedByCategory: Map<string, number>
   return CATALOG.filter(
     (item) =>
       !item.lastsDays &&
+      !item.trophyStreak &&
       (item.month === undefined || item.month === month) &&
       isUnlocked(item, completedByCategory),
   );

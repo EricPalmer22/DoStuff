@@ -28,6 +28,7 @@ export function useProgress() {
     loaded: updatedAt !== undefined,
     dailyPoints,
     completedCount: events.filter((event) => event.type === 'complete').length,
+    targetsHit: events.filter((event) => event.targetReached).length,
     todayPoints: dailyPoints.get(today) ?? 0,
     streak: computeStreak(new Set(dailyPoints.keys()), today),
     xp,

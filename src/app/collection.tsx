@@ -15,7 +15,7 @@ import {
   type,
   rarityColors,
 } from '@/components/theme';
-import { CATALOG, type CatalogItem } from '@/game/catalog';
+import { CATALOG, TROPHIES, type CatalogItem } from '@/game/catalog';
 import { monthName, monthOf } from '@/game/shop';
 import { useCompletedByCategory } from '@/hooks/use-collection';
 import { useInventory } from '@/hooks/use-inventory';
@@ -36,7 +36,8 @@ export default function CollectionScreen() {
   const currentMonth = monthOf(today);
   const months = Array.from({ length: 12 }, (_, i) => ((currentMonth - 1 + i) % 12) + 1);
   const sections = [
-    { title: 'Everyday', items: COLLECTIBLES.filter((item) => !item.month) },
+    { title: '🏆 Trophies', items: TROPHIES },
+    { title: 'Everyday', items: COLLECTIBLES.filter((item) => !item.month && !item.trophyStreak) },
     ...months.map((month) => ({
       title: month === currentMonth ? `${monthName(month)} · in the shop now` : monthName(month),
       items: COLLECTIBLES.filter((item) => item.month === month),
@@ -163,6 +164,7 @@ function CategoryProgress({ category, completed }: CategoryProgressProps) {
 }
 
 function howToGet(item: CatalogItem): string {
+  if (item.trophyStreak) return `${item.trophyStreak}-day streak`;
   if (item.unlock) return `${item.unlock.tasks} ${item.unlock.category}`;
   if (item.month) return `${monthName(item.month)} shop`;
   if (item.price !== undefined) return 'Shop';

@@ -1,5 +1,6 @@
 import { DAILY_GOAL_POINTS } from '@/config/balance';
 
+import { TROPHIES } from './catalog';
 import { stageFor } from './companion';
 
 export interface ProgressSnapshot {
@@ -7,10 +8,13 @@ export interface ProgressSnapshot {
   level: number;
   todayPoints: number;
   streak: number;
+  longestStreak: number;
   doneToday: boolean;
+  /** Weekly "times a week" targets met so far. */
+  targetsHit: number;
 }
 
-export type MilestoneKind = 'xp' | 'streak' | 'goal' | 'level' | 'grew';
+export type MilestoneKind = 'xp' | 'streak' | 'goal' | 'target' | 'trophy' | 'level' | 'grew';
 
 export interface Milestone {
   kind: MilestoneKind;
@@ -35,6 +39,18 @@ export function milestonesBetween(
   if (after.doneToday && !before.doneToday && after.streak > 0) {
     milestones.push({ kind: 'streak', message: `🔥 ${after.streak}-day streak!` });
   }
+  if (after.targetsHit > before.targetsHit) {
+    milestones.push({ kind: 'target', message: 'Weekly target hit! 🎯 Bonus points' });
+  }
+  for (const trophy of TROPHIES) {
+    const days = trophy.trophyStreak ?? 0;
+    if (before.longestStreak < days && after.longestStreak >= days) {
+      milestones.push({
+        kind: 'trophy',
+        message: `${trophy.emoji} Trophy earned: ${trophy.name}!`,
+      });
+    }
+  }
   if (after.todayPoints >= DAILY_GOAL_POINTS && before.todayPoints < DAILY_GOAL_POINTS) {
     milestones.push({ kind: 'goal', message: 'Daily goal hit! 🎁 Your gift is ready' });
   }
@@ -53,8 +69,8 @@ export function vibrationFor(milestones: Milestone[], setting: VibrationSetting)
   const kinds = new Set(milestones.map((milestone) => milestone.kind));
 
   if (setting === 'off') return 'none';
-  if (kinds.has('level') || kinds.has('grew')) return 'big';
-  if (kinds.has('goal') || kinds.has('streak')) return 'celebrate';
+  if (kinds.has('level') || kinds.has('grew') || kinds.has('trophy')) return 'big';
+  if (kinds.has('goal') || kinds.has('streak') || kinds.has('target')) return 'celebrate';
   if (kinds.has('xp') && setting === 'all') return 'tap';
   return 'none';
 }

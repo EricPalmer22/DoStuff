@@ -55,7 +55,8 @@
             }
           ]
         }
-      ]
+      ],
+      "expo-background-task"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -71,6 +72,12 @@
         "projectId": "667dbc33-a5c9-44fa-8996-05bec807ac87"
       }
     },
-    "owner": "ericpalmer22"
+    "owner": "ericpalmer22",
+    "updates": {
+      "url": "https://u.expo.dev/667dbc33-a5c9-44fa-8996-05bec807ac87"
+    },
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    }
   }
 }

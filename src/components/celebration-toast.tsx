@@ -16,7 +16,7 @@ const SHOW_FOR_MS = 2500;
 /** Watches progress and briefly shows (and vibrates for) what was just gained. */
 export function CelebrationToast() {
   const insets = useSafeAreaInsets();
-  const { loaded, xp, level, todayPoints, streak } = useProgress();
+  const { loaded, xp, level, todayPoints, streak, targetsHit } = useProgress();
   const { companion } = useCompanion();
   const vibrationSetting = useSettings()?.vibration ?? 'all';
   const [toast, setToast] = useState<{ id: number; messages: string[] } | null>(null);
@@ -28,7 +28,9 @@ export function CelebrationToast() {
     level: level.level,
     todayPoints,
     streak: streak.current,
+    longestStreak: streak.longest,
     doneToday: streak.doneToday,
+    targetsHit,
   } satisfies ProgressSnapshot);
 
   useEffect(() => {

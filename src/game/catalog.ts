@@ -17,6 +17,8 @@ export interface CatalogItem {
   lastsDays?: number;
   /** Seasonal items are only sold in this month, 1 to 12. */
   month?: number;
+  /** Trophies are awarded, never bought, once the longest streak reaches this many days. */
+  trophyStreak?: number;
 }
 
 export const CATALOG: CatalogItem[] = [
@@ -182,6 +184,11 @@ export const CATALOG: CatalogItem[] = [
     ['cookies', '🍪', 'Cookies', 'common', 15, 2],
   ]),
 
+  // Streak trophies
+  { id: 'medal30', emoji: '🥉', name: '30-day medal', rarity: 'rare', trophyStreak: 30 },
+  { id: 'medal100', emoji: '🥈', name: '100-day medal', rarity: 'epic', trophyStreak: 100 },
+  { id: 'trophy365', emoji: '🏆', name: 'Year-long trophy', rarity: 'epic', trophyStreak: 365 },
+
   // Gift-only collectibles
   { id: 'duck', emoji: '🦆', name: 'Rubber duck', rarity: 'common' },
   { id: 'mushroom', emoji: '🍄', name: 'Mushroom', rarity: 'common' },
@@ -200,6 +207,12 @@ export function catalogItem(id: string): CatalogItem | undefined {
 export function isUnlocked(item: CatalogItem, completedByCategory: Map<string, number>): boolean {
   if (!item.unlock) return true;
   return (completedByCategory.get(item.unlock.category) ?? 0) >= item.unlock.tasks;
+}
+
+export const TROPHIES = CATALOG.filter((item) => item.trophyStreak !== undefined);
+
+export function trophiesEarned(longestStreak: number): CatalogItem[] {
+  return TROPHIES.filter((item) => (item.trophyStreak ?? 0) <= longestStreak);
 }
 
 /** Temporary items stop counting from this day on. */

@@ -17,6 +17,7 @@ import { colors, fonts } from '@/components/theme';
 import { db } from '@/db/client';
 import migrations from '@/db/migrations/migrations';
 import { useReminderSync } from '@/hooks/use-reminder-sync';
+import { useTrophyAwards } from '@/hooks/use-trophy-awards';
 import { useWidgetSync } from '@/hooks/use-widget-sync';
 import { TodayProvider } from '@/hooks/use-today';
 import { configureNotifications } from '@/services/notifications';
@@ -77,10 +78,11 @@ export default function RootLayout() {
   );
 }
 
-/** Keeps things outside the app (reminders, the home screen widget) in step with its data. */
+/** Keeps what is derived from the data in step with it: reminders, the widget and trophies. */
 function BackgroundSync() {
   useReminderSync();
   useWidgetSync();
+  useTrophyAwards();
   return null;
 }
 

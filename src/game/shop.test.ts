@@ -44,6 +44,7 @@ test('gift pool skips temporary items and other months', () => {
   expect(ids).not.toContain('jackolantern');
   expect(ids).not.toContain('bouquet');
   expect(ids).not.toContain('easel');
+  expect(ids).not.toContain('medal30');
   expect(catalogItem('ghost')?.month).toBe(10);
 });
 

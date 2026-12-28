@@ -116,6 +116,7 @@ export default function TodayScreen() {
             {doneToday.map((done) => (
               <Animated.View key={done.eventId} entering={FadeInDown} layout={LinearTransition}>
                 <DoneRow
+                  eventId={done.eventId}
                   title={done.task.title}
                   effort={done.effort}
                   category={categories.find((c) => c.id === done.task.categoryId)}
