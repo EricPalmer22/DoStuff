@@ -5,6 +5,8 @@ import { SPECIES, type Mood } from '@/game/companion';
 import { useCompanion } from '@/hooks/use-companion';
 import { useCoins } from '@/hooks/use-inventory';
 
+import { Bouncing } from './bouncing';
+
 import { colors, spacing } from './theme';
 
 const MOOD_EMOJI: Record<Mood, string> = {
@@ -46,7 +48,9 @@ export function CompanionCard() {
     <Link href="/home" asChild>
       <Pressable style={styles.card}>
         <View style={styles.creatureRow}>
-          <Text style={styles.creature}>{SPECIES[companion.species].stages[stage.index]}</Text>
+          <Bouncing active={mood === 'thriving' || mood === 'happy'}>
+            <Text style={styles.creature}>{SPECIES[companion.species].stages[stage.index]}</Text>
+          </Bouncing>
           <Text style={styles.moodBubble}>{MOOD_EMOJI[mood]}</Text>
         </View>
         <Text style={styles.name}>{companion.name}</Text>

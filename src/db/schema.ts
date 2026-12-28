@@ -2,6 +2,7 @@ import { integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 import type { CategoryKind, DayKey, Effort, Recurrence, TaskEventType } from '@/domain/types';
 import type { SpeciesId } from '@/game/companion';
+import type { VibrationSetting } from '@/game/milestones';
 
 export const categories = sqliteTable('categories', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -68,6 +69,8 @@ export const settings = sqliteTable('settings', {
   eveningMinutes: integer('evening_minutes')
     .notNull()
     .default(20 * 60),
+  onboarded: integer('onboarded', { mode: 'boolean' }).notNull().default(false),
+  vibration: text('vibration').$type<VibrationSetting>().notNull().default('all'),
 });
 
 export type Category = typeof categories.$inferSelect;

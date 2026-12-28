@@ -1,0 +1,1 @@
+ALTER TABLE `settings` ADD `vibration` text DEFAULT 'all' NOT NULL;

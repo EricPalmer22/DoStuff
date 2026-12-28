@@ -1,4 +1,4 @@
-import { Link, Stack } from 'expo-router';
+import { Link, Redirect, Stack } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CompanionCard } from '@/components/companion-card';
@@ -8,6 +8,7 @@ import { TaskRow } from '@/components/task-row';
 import { colors, spacing } from '@/components/theme';
 import type { Task } from '@/db/schema';
 import { groupTasksForToday } from '@/domain/today';
+import { useSettings } from '@/hooks/use-settings';
 import { useActiveTasks, useCategories } from '@/hooks/use-tasks';
 import { useAdvanceDay, useToday } from '@/hooks/use-today';
 
@@ -16,6 +17,7 @@ export default function TodayScreen() {
   const advanceDay = useAdvanceDay();
   const tasks = useActiveTasks();
   const categories = useCategories();
+  const settings = useSettings();
   const groups = groupTasksForToday(tasks, today);
   const nothingDue = groups.overdue.length === 0 && groups.dueToday.length === 0;
 
@@ -34,6 +36,9 @@ export default function TodayScreen() {
       </View>
     );
 
+  if (!settings) return null;
+  if (!settings.onboarded) return <Redirect href="/welcome" />;
+
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Stack.Screen
@@ -41,6 +46,9 @@ export default function TodayScreen() {
           headerRight: () => (
             <View style={styles.headerButtons}>
               {__DEV__ && <HeaderButton label="Day +1" onPress={advanceDay} />}
+              <Link href="/stats" asChild>
+                <HeaderButton label="📊" />
+              </Link>
               <Link href="/tasks" asChild>
                 <HeaderButton label="All" />
               </Link>

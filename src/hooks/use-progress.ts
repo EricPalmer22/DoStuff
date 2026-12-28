@@ -10,16 +10,19 @@ import { useToday } from './use-today';
 
 export function useProgress() {
   const today = useToday();
-  const events = useLiveQuery(
+  const { data: events, updatedAt } = useLiveQuery(
     db
       .select({ type: taskEvents.type, day: taskEvents.day, effort: taskEvents.effort })
       .from(taskEvents),
-  ).data;
+  );
 
   const dailyPoints = pointsByDay(events);
   const xp = totalXp(dailyPoints);
 
   return {
+    loaded: updatedAt !== undefined,
+    dailyPoints,
+    completedCount: events.filter((event) => event.type === 'complete').length,
     todayPoints: dailyPoints.get(today) ?? 0,
     streak: computeStreak(new Set(dailyPoints.keys()), today),
     xp,

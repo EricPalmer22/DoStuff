@@ -8,18 +8,20 @@ import type { DayKey } from '@/domain/types';
 import { catalogItem } from '@/game/catalog';
 import { clutterFor } from '@/game/clutter';
 
+import { Bouncing } from './bouncing';
 import { DraggableItem, ITEM_SIZE } from './draggable-item';
 import { spacing } from './theme';
 
 interface RoomProps {
   creature: string;
+  happy: boolean;
   placedItems: InventoryItem[];
   overdueChores: Task[];
   today: DayKey;
 }
 
 /** The companion's room. Drag items to move them, or below the room to put them away. */
-export function Room({ creature, placedItems, overdueChores, today }: RoomProps) {
+export function Room({ creature, happy, placedItems, overdueChores, today }: RoomProps) {
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   function confirmChore(task: Task) {
@@ -68,7 +70,9 @@ export function Room({ creature, placedItems, overdueChores, today }: RoomProps)
       )}
 
       {/* The companion is decoration only, so drags reach any item underneath it. */}
-      <Text style={styles.creature}>{creature}</Text>
+      <Bouncing active={happy} style={styles.creature}>
+        <Text style={styles.creatureEmoji}>{creature}</Text>
+      </Bouncing>
     </View>
   );
 }
@@ -95,8 +99,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: spacing.xl,
     alignSelf: 'center',
-    fontSize: 64,
     pointerEvents: 'none',
+  },
+  creatureEmoji: {
+    fontSize: 64,
   },
   clutter: {
     position: 'absolute',

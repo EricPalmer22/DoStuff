@@ -1,0 +1,88 @@
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text } from 'react-native';
+import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { milestonesBetween, vibrationFor, type ProgressSnapshot } from '@/game/milestones';
+import { useCompanion } from '@/hooks/use-companion';
+import { useProgress } from '@/hooks/use-progress';
+import { useSettings } from '@/hooks/use-settings';
+import { vibrate } from '@/services/haptics';
+
+import { colors, spacing } from './theme';
+
+const SHOW_FOR_MS = 2500;
+
+/** Watches progress and briefly shows (and vibrates for) what was just gained. */
+export function CelebrationToast() {
+  const insets = useSafeAreaInsets();
+  const { loaded, xp, level, todayPoints, streak } = useProgress();
+  const { companion } = useCompanion();
+  const vibrationSetting = useSettings()?.vibration ?? 'all';
+  const [toast, setToast] = useState<{ id: number; messages: string[] } | null>(null);
+  const previous = useRef<ProgressSnapshot | null>(null);
+
+  // Compare by content, so only real changes in progress are checked.
+  const snapshotKey = JSON.stringify({
+    xp,
+    level: level.level,
+    todayPoints,
+    streak: streak.current,
+    doneToday: streak.doneToday,
+  } satisfies ProgressSnapshot);
+
+  useEffect(() => {
+    if (!loaded) return;
+    const current: ProgressSnapshot = JSON.parse(snapshotKey);
+    if (previous.current) {
+      const milestones = milestonesBetween(previous.current, current, companion?.name);
+      if (milestones.length > 0) {
+        setToast({ id: Date.now(), messages: milestones.map((m) => m.message) });
+        vibrate(vibrationFor(milestones, vibrationSetting));
+      }
+    }
+    previous.current = current;
+  }, [loaded, snapshotKey, companion?.name, vibrationSetting]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), SHOW_FOR_MS);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  if (!toast) return null;
+
+  return (
+    <Animated.View
+      key={toast.id}
+      entering={FadeInUp}
+      exiting={FadeOutUp}
+      style={[styles.toast, { top: insets.top + spacing.sm }]}
+    >
+      {toast.messages.map((message) => (
+        <Text key={message} style={styles.message}>
+          {message}
+        </Text>
+      ))}
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  toast: {
+    position: 'absolute',
+    alignSelf: 'center',
+    backgroundColor: colors.text,
+    borderRadius: 16,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xl,
+    alignItems: 'center',
+    gap: spacing.xs,
+    pointerEvents: 'none',
+  },
+  message: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+});

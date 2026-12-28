@@ -54,7 +54,11 @@ export function importBackup(json: string) {
     );
     insertAll(tx, companions, backup.companions);
     insertAll(tx, inventory, backup.inventory);
-    insertAll(tx, settings, backup.settings);
+    insertAll(
+      tx,
+      settings,
+      backup.settings.map((row) => ({ ...row, onboarded: true })),
+    );
   });
 }
 

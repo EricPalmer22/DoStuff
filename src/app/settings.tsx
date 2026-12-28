@@ -2,13 +2,30 @@ import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { format } from 'date-fns';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
+import { Chip } from '@/components/chip';
 import { colors, spacing } from '@/components/theme';
 import { exportBackup, importBackup } from '@/db/backup';
 import { updateSettings } from '@/db/settings';
+import type { VibrationSetting } from '@/game/milestones';
 import { useSettings } from '@/hooks/use-settings';
 import { useToday } from '@/hooks/use-today';
 import { pickBackupFile, shareBackupFile } from '@/services/backup-file';
+import { vibrate } from '@/services/haptics';
 import { requestNotificationPermission } from '@/services/notifications';
+
+const VIBRATION_OPTIONS: { value: VibrationSetting; label: string; description: string }[] = [
+  {
+    value: 'all',
+    label: 'Every task',
+    description: 'A light tap for each task, bigger buzzes for milestones.',
+  },
+  {
+    value: 'milestones',
+    label: 'Milestones',
+    description: 'Only for streaks, daily goals and level ups.',
+  },
+  { value: 'off', label: 'Off', description: 'No vibrations.' },
+];
 
 export default function SettingsScreen() {
   const today = useToday();
@@ -25,6 +42,11 @@ export default function SettingsScreen() {
       return;
     }
     updateSettings({ [key]: enabled });
+  }
+
+  function chooseVibration(value: VibrationSetting) {
+    updateSettings({ vibration: value });
+    vibrate(value === 'all' ? 'tap' : value === 'milestones' ? 'celebrate' : 'none');
   }
 
   function confirmRestore() {
@@ -70,6 +92,23 @@ export default function SettingsScreen() {
           onToggle={(enabled) => toggleReminder('eveningReminder', enabled)}
           onChangeTime={(minutes) => updateSettings({ eveningMinutes: minutes })}
         />
+      </View>
+
+      <Text style={styles.sectionTitle}>Vibration</Text>
+      <View style={styles.card}>
+        <View style={styles.chips}>
+          {VIBRATION_OPTIONS.map((option) => (
+            <Chip
+              key={option.value}
+              label={option.label}
+              selected={settings.vibration === option.value}
+              onPress={() => chooseVibration(option.value)}
+            />
+          ))}
+        </View>
+        <Text style={styles.description}>
+          {VIBRATION_OPTIONS.find((option) => option.value === settings.vibration)?.description}
+        </Text>
       </View>
 
       <Text style={styles.sectionTitle}>Backup</Text>
@@ -151,6 +190,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: spacing.lg,
     gap: spacing.md,
+  },
+  chips: {
+    flexDirection: 'row',
+    gap: spacing.sm,
   },
   divider: {
     height: 1,

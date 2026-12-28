@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { CelebrationToast } from '@/components/celebration-toast';
 import { colors } from '@/components/theme';
 import { db } from '@/db/client';
 import migrations from '@/db/migrations/migrations';
@@ -39,7 +40,10 @@ export default function RootLayout() {
           <Stack.Screen name="collection" options={{ title: 'Collection' }} />
           <Stack.Screen name="gift" options={{ title: 'Daily gift', presentation: 'modal' }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+          <Stack.Screen name="stats" options={{ title: 'Stats' }} />
+          <Stack.Screen name="welcome" options={{ title: 'Welcome', headerBackVisible: false }} />
         </Stack>
+        <CelebrationToast />
       </TodayProvider>
     </GestureHandlerRootView>
   );

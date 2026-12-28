@@ -13,7 +13,7 @@ import { useToday } from '@/hooks/use-today';
 
 export default function HomeScreen() {
   const today = useToday();
-  const { companion, stage, overdueChores } = useCompanion();
+  const { companion, stage, mood, overdueChores } = useCompanion();
   const coins = useCoins();
   const items = useInventory();
   const placedItems = items.filter((item) => item.x !== null);
@@ -45,6 +45,7 @@ export default function HomeScreen() {
 
       <Room
         creature={SPECIES[companion.species].stages[stage.index]}
+        happy={mood === 'thriving' || mood === 'happy'}
         placedItems={placedItems}
         overdueChores={overdueChores}
         today={today}
