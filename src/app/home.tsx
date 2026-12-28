@@ -29,9 +29,14 @@ export default function HomeScreen() {
         options={{
           title: `${companion.name}'s home`,
           headerRight: () => (
-            <Link href="/shop" asChild>
-              <HeaderButton label="Shop" />
-            </Link>
+            <View style={styles.headerButtons}>
+              <Link href="/collection" asChild>
+                <HeaderButton label="Collection" />
+              </Link>
+              <Link href="/shop" asChild>
+                <HeaderButton label="Shop" />
+              </Link>
+            </View>
           ),
         }}
       />
@@ -75,6 +80,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: spacing.lg,
+    gap: spacing.md,
+  },
+  headerButtons: {
+    flexDirection: 'row',
     gap: spacing.md,
   },
   coins: {

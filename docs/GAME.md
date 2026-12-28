@@ -29,17 +29,17 @@ The game layer only _reads_ the task engine's output (events, streak, level, ove
 
 - **Coins:** 1 coin per point earned, plus the daily goal bonus. The balance is coins earned (from task events) minus coins spent (purchases).
 - **Shop:** decor items bought with coins.
-- **Category unlocks:** each category unlocks its own themed items after a milestone, for example 10 Hobby tasks unlocks the easel 🎨. This gives optional categories unique rewards without needing extra currencies.
+- **Category unlocks:** each category unlocks its own themed items after a milestone, for example 10 Hobby tasks unlocks the easel 🎨 in the shop and in the gift pool. This gives optional categories unique rewards without needing extra currencies.
   - Household → furniture
   - Hobby → art and decor
   - Exercise → toys and outfits for the companion
-- **Daily gift 🎁:** hitting the daily goal unlocks a gift box with a random item. Rarer items are less likely. This is the surprise mechanic.
+- **Daily gift 🎁:** hitting the daily goal unlocks a gift box with a random item. Rarer items are less likely (common 70 / rare 25 / epic 5). It must be opened that day. Some collectibles (🦆 🌈 👑 …) can only come from gifts. This is the surprise mechanic.
 - **Collection screen:** every item in the catalog, with owned items shown and unowned ones as silhouettes.
 
 ## New data
 
 - `companion`: species, name, hatched day (a single row)
-- `inventory`: item id, coins spent, day acquired, and its x, y spot in the room (0–1, or empty when put away)
+- `inventory`: item id, source (shop or gift), coins spent, day acquired, and its x, y spot in the room (0–1, or empty when put away)
 - The item catalog lives in code (`src/game/catalog.ts`): id, emoji, name, price, rarity, and an optional category unlock.
 
 ## Build order

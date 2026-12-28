@@ -23,3 +23,10 @@ export const MAX_FREEZES = 2;
 
 /** Extra share of coins earned on a day the daily goal is hit (the companion is thriving). */
 export const THRIVING_COIN_BONUS = 0.1;
+
+/** Relative chance of each rarity dropping from the daily gift. */
+export const GIFT_RARITY_WEIGHTS = {
+  common: 70,
+  rare: 25,
+  epic: 5,
+};

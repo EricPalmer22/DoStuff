@@ -1,13 +1,16 @@
 import { eq } from 'drizzle-orm';
 
 import type { DayKey } from '@/domain/types';
-import type { CatalogItem } from '@/game/catalog';
 
 import { db } from './client';
 import { inventory } from './schema';
 
-export function buyItem(item: CatalogItem, day: DayKey) {
-  db.insert(inventory).values({ itemId: item.id, pricePaid: item.price, acquiredDay: day }).run();
+export function buyItem(itemId: string, price: number, day: DayKey) {
+  db.insert(inventory).values({ itemId, source: 'shop', pricePaid: price, acquiredDay: day }).run();
+}
+
+export function receiveGift(itemId: string, day: DayKey) {
+  db.insert(inventory).values({ itemId, source: 'gift', pricePaid: 0, acquiredDay: day }).run();
 }
 
 export function placeItem(id: number, x: number, y: number) {

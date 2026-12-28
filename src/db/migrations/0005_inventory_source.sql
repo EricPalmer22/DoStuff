@@ -1,0 +1,1 @@
+ALTER TABLE `inventory` ADD `source` text DEFAULT 'shop' NOT NULL;

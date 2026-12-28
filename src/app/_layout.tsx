@@ -31,6 +31,8 @@ export default function RootLayout() {
           <Stack.Screen name="hatch" options={{ title: 'Hatch', presentation: 'modal' }} />
           <Stack.Screen name="home" options={{ title: 'Home' }} />
           <Stack.Screen name="shop" options={{ title: 'Shop' }} />
+          <Stack.Screen name="collection" options={{ title: 'Collection' }} />
+          <Stack.Screen name="gift" options={{ title: 'Daily gift', presentation: 'modal' }} />
         </Stack>
       </TodayProvider>
     </GestureHandlerRootView>

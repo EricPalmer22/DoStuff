@@ -8,6 +8,7 @@ export const colors = {
   success: '#3BA55D',
   danger: '#D9534F',
   overdue: '#D9822B',
+  epic: '#9B51E0',
 };
 
 export const spacing = {

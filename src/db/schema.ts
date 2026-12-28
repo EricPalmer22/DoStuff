@@ -50,6 +50,7 @@ export const companions = sqliteTable('companions', {
 export const inventory = sqliteTable('inventory', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   itemId: text('item_id').notNull(),
+  source: text('source').$type<'shop' | 'gift'>().notNull().default('shop'),
   pricePaid: integer('price_paid').notNull(),
   acquiredDay: text('acquired_day').$type<DayKey>().notNull(),
   x: real('x'),

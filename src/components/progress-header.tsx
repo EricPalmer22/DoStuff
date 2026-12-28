@@ -1,6 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Link } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { DAILY_GOAL_POINTS } from '@/config/balance';
+import { useGiftAvailable } from '@/hooks/use-collection';
 import { useProgress } from '@/hooks/use-progress';
 
 import { colors, spacing } from './theme';
@@ -8,6 +10,7 @@ import { colors, spacing } from './theme';
 export function ProgressHeader() {
   const { todayPoints, streak, level } = useProgress();
   const goalHit = todayPoints >= DAILY_GOAL_POINTS;
+  const giftAvailable = useGiftAvailable();
 
   return (
     <View style={styles.card}>
@@ -27,6 +30,13 @@ export function ProgressHeader() {
         max={DAILY_GOAL_POINTS}
         color={colors.success}
       />
+      {giftAvailable && (
+        <Link href="/gift" asChild>
+          <Pressable style={styles.gift}>
+            <Text style={styles.giftLabel}>🎁 Open your daily gift</Text>
+          </Pressable>
+        </Link>
+      )}
       <Meter
         label={`Level ${level.level}`}
         value={level.xpIntoLevel}
@@ -92,6 +102,16 @@ const styles = StyleSheet.create({
   },
   meter: {
     gap: spacing.xs,
+  },
+  gift: {
+    backgroundColor: colors.success,
+    borderRadius: 8,
+    padding: spacing.sm,
+    alignItems: 'center',
+  },
+  giftLabel: {
+    color: '#FFFFFF',
+    fontWeight: '600',
   },
   meterLabels: {
     flexDirection: 'row',
