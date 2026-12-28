@@ -2,15 +2,17 @@ import { Link, Stack } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { HeaderButton } from '@/components/header-button';
+import { ProgressHeader } from '@/components/progress-header';
 import { TaskRow } from '@/components/task-row';
 import { colors, spacing } from '@/components/theme';
 import type { Task } from '@/db/schema';
 import { groupTasksForToday } from '@/domain/today';
 import { useActiveTasks, useCategories } from '@/hooks/use-tasks';
-import { useToday } from '@/hooks/use-today';
+import { useAdvanceDay, useToday } from '@/hooks/use-today';
 
 export default function TodayScreen() {
   const today = useToday();
+  const advanceDay = useAdvanceDay();
   const tasks = useActiveTasks();
   const categories = useCategories();
   const groups = groupTasksForToday(tasks, today);
@@ -37,6 +39,7 @@ export default function TodayScreen() {
         options={{
           headerRight: () => (
             <View style={styles.headerButtons}>
+              {__DEV__ && <HeaderButton label="Day +1" onPress={advanceDay} />}
               <Link href="/tasks" asChild>
                 <HeaderButton label="All" />
               </Link>
@@ -48,6 +51,7 @@ export default function TodayScreen() {
         }}
       />
 
+      <ProgressHeader />
       {nothingDue && <Text style={styles.empty}>Nothing due today.</Text>}
       {renderSection('Overdue', groups.overdue)}
       {renderSection('Today', groups.dueToday)}

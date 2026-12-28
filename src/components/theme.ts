@@ -5,6 +5,7 @@ export const colors = {
   muted: '#6B7280',
   border: '#E3E6EA',
   primary: '#3B7DDD',
+  success: '#3BA55D',
   danger: '#D9534F',
   overdue: '#D9822B',
 };

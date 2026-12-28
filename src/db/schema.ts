@@ -31,6 +31,7 @@ export const taskEvents = sqliteTable('task_events', {
     .references(() => tasks.id),
   type: text('type').$type<TaskEventType>().notNull(),
   day: text('day').$type<DayKey>().notNull(),
+  effort: text('effort').$type<Effort>().notNull().default('small'),
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -39,3 +40,4 @@ export const taskEvents = sqliteTable('task_events', {
 export type Category = typeof categories.$inferSelect;
 export type Task = typeof tasks.$inferSelect;
 export type NewTask = typeof tasks.$inferInsert;
+export type TaskEvent = typeof taskEvents.$inferSelect;

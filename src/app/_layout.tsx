@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '@/components/theme';
 import { db } from '@/db/client';
 import migrations from '@/db/migrations/migrations';
+import { TodayProvider } from '@/hooks/use-today';
 
 export default function RootLayout() {
   const { success, error } = useMigrations(db, migrations);
@@ -19,12 +20,14 @@ export default function RootLayout() {
   if (!success) return null;
 
   return (
-    <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background } }}>
-      <Stack.Screen name="index" options={{ title: 'Today' }} />
-      <Stack.Screen name="tasks/index" options={{ title: 'All tasks' }} />
-      <Stack.Screen name="tasks/new" options={{ title: 'New task' }} />
-      <Stack.Screen name="tasks/[id]" options={{ title: 'Edit task' }} />
-    </Stack>
+    <TodayProvider>
+      <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background } }}>
+        <Stack.Screen name="index" options={{ title: 'Today' }} />
+        <Stack.Screen name="tasks/index" options={{ title: 'All tasks' }} />
+        <Stack.Screen name="tasks/new" options={{ title: 'New task' }} />
+        <Stack.Screen name="tasks/[id]" options={{ title: 'Edit task' }} />
+      </Stack>
+    </TodayProvider>
   );
 }
 

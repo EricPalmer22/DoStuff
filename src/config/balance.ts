@@ -10,3 +10,13 @@ export const EFFORT_POINTS: Record<Effort, number> = {
 
 /** Completions before this hour count toward the previous day. */
 export const DAY_ROLLOVER_HOUR = 4;
+
+export const DAILY_GOAL_POINTS = 50;
+export const DAILY_GOAL_BONUS_XP = 25;
+
+/** Reaching level N+1 from level N costs N * XP_PER_LEVEL. */
+export const XP_PER_LEVEL = 100;
+
+/** A freeze is earned for every this many streak days in a row. */
+export const STREAK_DAYS_PER_FREEZE = 7;
+export const MAX_FREEZES = 2;

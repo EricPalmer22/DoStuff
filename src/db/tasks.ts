@@ -34,7 +34,7 @@ function resolveTask(task: Task, type: TaskEventType, today: DayKey) {
   const next = nextDueDay(task.recurrence, task.nextDueDay, today);
 
   db.transaction((tx) => {
-    tx.insert(taskEvents).values({ taskId: task.id, type, day: today }).run();
+    tx.insert(taskEvents).values({ taskId: task.id, type, day: today, effort: task.effort }).run();
     tx.update(tasks)
       .set(next === null ? { active: false } : { nextDueDay: next })
       .where(eq(tasks.id, task.id))
