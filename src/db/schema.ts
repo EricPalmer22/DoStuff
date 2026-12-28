@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 import type { CategoryKind, DayKey, Effort, Recurrence, TaskEventType } from '@/domain/types';
 import type { SpeciesId } from '@/game/companion';
@@ -46,7 +46,18 @@ export const companions = sqliteTable('companions', {
   hatchedDay: text('hatched_day').$type<DayKey>().notNull(),
 });
 
+/** Items the user owns. x and y are the item's spot in the room (0-1), or null when put away. */
+export const inventory = sqliteTable('inventory', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  itemId: text('item_id').notNull(),
+  pricePaid: integer('price_paid').notNull(),
+  acquiredDay: text('acquired_day').$type<DayKey>().notNull(),
+  x: real('x'),
+  y: real('y'),
+});
+
 export type Category = typeof categories.$inferSelect;
 export type Task = typeof tasks.$inferSelect;
 export type NewTask = typeof tasks.$inferInsert;
 export type TaskEvent = typeof taskEvents.$inferSelect;
+export type InventoryItem = typeof inventory.$inferSelect;

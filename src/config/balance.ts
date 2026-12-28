@@ -20,3 +20,6 @@ export const XP_PER_LEVEL = 100;
 /** A freeze is earned for every this many streak days in a row. */
 export const STREAK_DAYS_PER_FREEZE = 7;
 export const MAX_FREEZES = 2;
+
+/** Extra share of coins earned on a day the daily goal is hit (the companion is thriving). */
+export const THRIVING_COIN_BONUS = 0.1;

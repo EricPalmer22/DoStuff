@@ -1,5 +1,6 @@
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { Stack } from 'expo-router';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/components/theme';
@@ -20,19 +21,26 @@ export default function RootLayout() {
   if (!success) return null;
 
   return (
-    <TodayProvider>
-      <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background } }}>
-        <Stack.Screen name="index" options={{ title: 'Today' }} />
-        <Stack.Screen name="tasks/index" options={{ title: 'All tasks' }} />
-        <Stack.Screen name="tasks/new" options={{ title: 'New task' }} />
-        <Stack.Screen name="tasks/[id]" options={{ title: 'Edit task' }} />
-        <Stack.Screen name="hatch" options={{ title: 'Hatch', presentation: 'modal' }} />
-      </Stack>
-    </TodayProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <TodayProvider>
+        <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background } }}>
+          <Stack.Screen name="index" options={{ title: 'Today' }} />
+          <Stack.Screen name="tasks/index" options={{ title: 'All tasks' }} />
+          <Stack.Screen name="tasks/new" options={{ title: 'New task' }} />
+          <Stack.Screen name="tasks/[id]" options={{ title: 'Edit task' }} />
+          <Stack.Screen name="hatch" options={{ title: 'Hatch', presentation: 'modal' }} />
+          <Stack.Screen name="home" options={{ title: 'Home' }} />
+          <Stack.Screen name="shop" options={{ title: 'Shop' }} />
+        </Stack>
+      </TodayProvider>
+    </GestureHandlerRootView>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   centered: {
     flex: 1,
     alignItems: 'center',

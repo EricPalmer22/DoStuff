@@ -18,12 +18,13 @@ export function useCompanion() {
   const requiredCategoryIds = new Set(
     categories.filter((c) => c.kind === 'required').map((c) => c.id),
   );
-  const overdueRequired = tasks.filter(
+  const overdueChores = tasks.filter(
     (task) =>
       task.nextDueDay !== null &&
       task.nextDueDay < today &&
       requiredCategoryIds.has(task.categoryId),
-  ).length;
+  );
+  const overdueRequired = overdueChores.length;
 
   return {
     companion,
@@ -32,5 +33,6 @@ export function useCompanion() {
     stage: stageFor(level.level),
     mood: moodFor({ todayPoints, overdueRequired }),
     overdueRequired,
+    overdueChores,
   };
 }
