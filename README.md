@@ -33,7 +33,7 @@ npm run format
 
 ```bash
 npx eas-cli@latest build --platform android --profile preview   # standalone APK
-npx eas-cli@latest update --channel preview --message "What changed"   # ship JS changes
+npx eas-cli@latest update --channel preview --environment preview --message "What changed"   # ship JS changes
 ```
 
 Updates reach installed preview builds the next time the app is opened. They carry JavaScript
