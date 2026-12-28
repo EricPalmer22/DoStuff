@@ -204,6 +204,18 @@ export const eveningBodies = [
   "{name} says one task and you're off the hook. Liar, but still.",
 ];
 
+/** Under the item in the purchase celebration. */
+export const purchaseLines = [
+  'Yours now. No refunds.',
+  'Treat yourself, you menace.',
+  'Money well spent. Probably.',
+  'Capitalism wins again.',
+  'Your companion is losing their mind.',
+  'Into the room it goes.',
+  'Impulse control: zero. Vibes: immaculate.',
+  'You deserve this. Nobody asked, but you do.',
+];
+
 // The friends feed
 
 /** {title} is the task title, when the friend shares titles. */

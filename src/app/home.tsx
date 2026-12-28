@@ -13,6 +13,7 @@ import { pick } from '@/copy/say';
 import { moodTags, screens } from '@/copy/voice';
 import { placeItem } from '@/db/inventory';
 import { catalogItem, expiresOn } from '@/game/catalog';
+import { stackItems } from '@/game/storage';
 import { SPECIES } from '@/game/companion';
 import { daysBetween } from '@/domain/day';
 import type { DayKey } from '@/domain/types';
@@ -28,6 +29,7 @@ export default function HomeScreen() {
   const look = useRoomLook();
   const placedItems = items.filter((item) => item.x !== null);
   const storedItems = items.filter((item) => item.x === null);
+  const stacks = stackItems(storedItems);
 
   if (!companion) {
     return (
@@ -84,22 +86,23 @@ export default function HomeScreen() {
         {storedItems.length === 0 ? (
           <Text style={styles.trayEmpty}>{screens.homeEmptyStorage}</Text>
         ) : (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <View style={styles.storedItems}>
-              {storedItems.map((item) => (
-                <Animated.View key={item.id} entering={ZoomIn.springify()}>
-                  <PressableScale
-                    onPress={() => placeItem(item.id, 0.5, 0.5)}
-                    style={styles.storedItem}
-                  >
-                    <Text style={styles.storedEmoji}>
-                      {catalogItem(item.itemId)?.emoji ?? '❓'}
-                    </Text>
-                    <DaysLeft itemId={item.itemId} acquiredDay={item.acquiredDay} today={today} />
-                  </PressableScale>
-                </Animated.View>
-              ))}
-            </View>
+          <ScrollView style={styles.trayScroll} contentContainerStyle={styles.storedItems}>
+            {stacks.map(({ key, itemId, items: copies }) => (
+              <Animated.View key={key} entering={ZoomIn.springify()}>
+                <PressableScale
+                  onPress={() => placeItem(copies[0].id, 0.5, 0.5)}
+                  style={styles.storedItem}
+                >
+                  <Text style={styles.storedEmoji}>{catalogItem(itemId)?.emoji ?? '❓'}</Text>
+                  {copies.length > 1 && (
+                    <View style={styles.stackCount}>
+                      <Text style={styles.stackCountText}>×{copies.length}</Text>
+                    </View>
+                  )}
+                  <DaysLeft itemId={itemId} acquiredDay={copies[0].acquiredDay} today={today} />
+                </PressableScale>
+              </Animated.View>
+            ))}
           </ScrollView>
         )}
       </View>
@@ -168,6 +171,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   tray: {
+    flexShrink: 1,
     gap: spacing.sm,
     padding: spacing.md,
     borderRadius: radius.lg,
@@ -186,10 +190,27 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingVertical: spacing.sm,
   },
+  trayScroll: {
+    flexShrink: 1,
+  },
   storedItems: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.sm,
     paddingVertical: spacing.xs,
+  },
+  stackCount: {
+    position: 'absolute',
+    top: 2,
+    right: 2,
+    borderRadius: radius.pill,
+    paddingHorizontal: 5,
+    backgroundColor: colors.primary,
+  },
+  stackCountText: {
+    fontFamily: fonts.extrabold,
+    fontSize: 10,
+    color: colors.onColor,
   },
   storedItem: {
     width: 60,

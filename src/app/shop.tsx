@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { screens } from '@/copy/voice';
+import { pick } from '@/copy/say';
+import { purchaseLines, screens } from '@/copy/voice';
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
 import { CoinPill } from '@/components/coin-pill';
+import { PurchaseCelebration, type Purchase } from '@/components/purchase-celebration';
 import { ProgressBar } from '@/components/progress-bar';
 import { SectionHeader } from '@/components/section-header';
 import {
@@ -35,7 +37,8 @@ import {
 import { stylesFor, type RoomPart, type RoomStyle } from '@/game/room-styles';
 import { useCompletedByCategory } from '@/hooks/use-collection';
 import { useCoins, useInventory } from '@/hooks/use-inventory';
-import { useRoomLook } from '@/hooks/use-settings';
+import { useRoomLook, useSettings } from '@/hooks/use-settings';
+import { vibrate } from '@/services/haptics';
 import { useToday } from '@/hooks/use-today';
 
 const UNLOCKABLES = CATALOG.filter((item) => item.unlock);
@@ -57,6 +60,15 @@ export default function ShopScreen() {
   const restockIn = daysUntilRestock(today);
   const seasonLeft = daysLeftInSeason(today);
   const [tab, setTab] = useState<Tab>('decor');
+  const [purchase, setPurchase] = useState<Purchase | null>(null);
+  const vibrationSetting = useSettings()?.vibration ?? 'all';
+  const endCelebration = useCallback(() => setPurchase(null), []);
+
+  function celebrate(name: string, glow: string, art: ReactNode) {
+    const id = Date.now();
+    setPurchase({ id, name, glow, art, line: pick(purchaseLines, String(id)) });
+    if (vibrationSetting !== 'off') vibrate('celebrate');
+  }
   const sections = {
     decor: [
       {
@@ -75,62 +87,68 @@ export default function ShopScreen() {
   }[tab];
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.hero}>
-        <View style={styles.heroText}>
-          <Text style={styles.heroTitle}>{screens.shopTitle}</Text>
-          <Text style={styles.heroSubtitle}>{screens.shopSubtitle}</Text>
-        </View>
-        <CoinPill />
-      </View>
-
-      <View style={styles.tabs}>
-        {TABS.map((option) => (
-          <Chip
-            key={option.tab}
-            label={option.label}
-            selected={tab === option.tab}
-            onPress={() => setTab(option.tab)}
-          />
-        ))}
-      </View>
-
-      {sections.map((section) => (
-        <View key={section.title} style={styles.section}>
-          <SectionHeader
-            title={section.title}
-            right={<Text style={styles.note}>{section.note}</Text>}
-          />
-          <View style={styles.grid}>
-            {section.items.map((item, index) => (
-              <ShopCard key={item.id} item={item} index={index} />
-            ))}
+    <View style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <View style={styles.hero}>
+          <View style={styles.heroText}>
+            <Text style={styles.heroTitle}>{screens.shopTitle}</Text>
+            <Text style={styles.heroSubtitle}>{screens.shopSubtitle}</Text>
           </View>
+          <CoinPill />
         </View>
-      ))}
 
-      {tab === 'room' &&
-        MAKEOVER.map(({ part, title }) => (
-          <View key={part} style={styles.section}>
-            <SectionHeader title={title} right={<Text style={styles.note}>Yours to keep</Text>} />
+        <View style={styles.tabs}>
+          {TABS.map((option) => (
+            <Chip
+              key={option.tab}
+              label={option.label}
+              selected={tab === option.tab}
+              onPress={() => setTab(option.tab)}
+            />
+          ))}
+        </View>
+
+        {sections.map((section) => (
+          <View key={section.title} style={styles.section}>
+            <SectionHeader
+              title={section.title}
+              right={<Text style={styles.note}>{section.note}</Text>}
+            />
             <View style={styles.grid}>
-              {stylesFor(part).map((option, index) => (
-                <StyleCard key={option.id} option={option} index={index} />
+              {section.items.map((item, index) => (
+                <ShopCard key={item.id} item={item} index={index} onBought={celebrate} />
               ))}
             </View>
           </View>
         ))}
-    </ScrollView>
+
+        {tab === 'room' &&
+          MAKEOVER.map(({ part, title }) => (
+            <View key={part} style={styles.section}>
+              <SectionHeader title={title} right={<Text style={styles.note}>Yours to keep</Text>} />
+              <View style={styles.grid}>
+                {stylesFor(part).map((option, index) => (
+                  <StyleCard key={option.id} option={option} index={index} onBought={celebrate} />
+                ))}
+              </View>
+            </View>
+          ))}
+      </ScrollView>
+      {purchase && <PurchaseCelebration purchase={purchase} onDone={endCelebration} />}
+    </View>
   );
 }
+
+type OnBought = (name: string, glow: string, art: ReactNode) => void;
 
 interface StyleCardProps {
   option: RoomStyle;
   index: number;
+  onBought: OnBought;
 }
 
 /** A wallpaper, floor or rug. Buying one puts it in the room right away. */
-function StyleCard({ option, index }: StyleCardProps) {
+function StyleCard({ option, index, onBought }: StyleCardProps) {
   const today = useToday();
   const coins = useCoins();
   const items = useInventory();
@@ -142,6 +160,11 @@ function StyleCard({ option, index }: StyleCardProps) {
   function buy() {
     buyItem(option.id, price, today);
     applyRoomStyle(option);
+    onBought(
+      option.name,
+      colors.primary,
+      <View style={[styles.celebrationSwatch, surface(option)]} />,
+    );
   }
 
   return (
@@ -183,9 +206,10 @@ function StyleCard({ option, index }: StyleCardProps) {
 interface ShopCardProps {
   item: CatalogItem;
   index: number;
+  onBought: OnBought;
 }
 
-function ShopCard({ item, index }: ShopCardProps) {
+function ShopCard({ item, index, onBought }: ShopCardProps) {
   const today = useToday();
   const coins = useCoins();
   const items = useInventory();
@@ -196,6 +220,11 @@ function ShopCard({ item, index }: ShopCardProps) {
   );
   const unlocked = isUnlocked(item, completedByCategory);
   const rarity = rarityColors[item.rarity];
+
+  function buy() {
+    buyItem(item.id, price, today);
+    onBought(item.name, rarity.main, <Text style={styles.celebrationEmoji}>{item.emoji}</Text>);
+  }
 
   return (
     <Animated.View
@@ -229,7 +258,7 @@ function ShopCard({ item, index }: ShopCardProps) {
         <Button
           label={`🪙 ${price}`}
           variant="gold"
-          onPress={() => buyItem(item.id, price, today)}
+          onPress={buy}
           disabled={!unlocked || coins < price}
           style={styles.buy}
         />
@@ -262,6 +291,15 @@ function UnlockProgress({ category, completed, needed }: UnlockProgressProps) {
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
+  celebrationEmoji: {
+    fontSize: 84,
+  },
+  celebrationSwatch: {
+    ...StyleSheet.absoluteFill,
+  },
   container: {
     padding: spacing.lg,
     gap: spacing.xl,
