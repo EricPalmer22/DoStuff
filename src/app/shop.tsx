@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { screens } from '@/copy/voice';
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
 import { CoinPill } from '@/components/coin-pill';
@@ -77,8 +78,8 @@ export default function ShopScreen() {
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.hero}>
         <View style={styles.heroText}>
-          <Text style={styles.heroTitle}>Decor shop</Text>
-          <Text style={styles.heroSubtitle}>Seasonal sets, weekly finds and room makeovers.</Text>
+          <Text style={styles.heroTitle}>{screens.shopTitle}</Text>
+          <Text style={styles.heroSubtitle}>{screens.shopSubtitle}</Text>
         </View>
         <CoinPill />
       </View>

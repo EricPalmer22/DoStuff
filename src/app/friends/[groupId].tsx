@@ -4,6 +4,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import type { Activity, Member } from '@shared/social';
 
+import { cheerEmoji, screens } from '@/copy/voice';
 import { Button } from '@/components/button';
 import { PressableScale } from '@/components/pressable-scale';
 import { ProgressBar } from '@/components/progress-bar';
@@ -98,9 +99,7 @@ export default function GroupScreen() {
 
       <View style={styles.section}>
         <SectionHeader title="This week" />
-        {feed.data?.length === 0 && (
-          <Text style={styles.caption}>Nothing yet. Finished tasks will show up here.</Text>
-        )}
+        {feed.data?.length === 0 && <Text style={styles.caption}>{screens.feedEmpty}</Text>}
         {feed.data?.map((activity, index) => (
           <Animated.View
             key={activity.id}
@@ -116,7 +115,9 @@ export default function GroupScreen() {
               disabled={activity.userId === account?.userId}
               style={[styles.cheer, activity.cheeredByMe && styles.cheered]}
             >
-              <Text style={styles.cheerLabel}>👏 {activity.cheerCount || ''}</Text>
+              <Text style={styles.cheerLabel}>
+                {cheerEmoji} {activity.cheerCount || ''}
+              </Text>
             </PressableScale>
           </Animated.View>
         ))}

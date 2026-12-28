@@ -1,25 +1,22 @@
 import { Link, router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { SPECIES, type Mood } from '@/game/companion';
+import { say } from '@/copy/say';
+import { companionSays, moodEmoji, screens } from '@/copy/voice';
+import { SPECIES } from '@/game/companion';
 import { useCompanion } from '@/hooks/use-companion';
 import { useCoins } from '@/hooks/use-inventory';
+import { useToday } from '@/hooks/use-today';
 
 import { Bouncing } from './bouncing';
 import { Button } from './button';
 import { PressableScale } from './pressable-scale';
 import { colors, fonts, gradients, radius, shadows, spacing, type } from './theme';
 
-const MOOD_EMOJI: Record<Mood, string> = {
-  thriving: '💖',
-  happy: '😊',
-  waiting: '💤',
-  mopey: '😢',
-};
-
 export function CompanionCard() {
   const { companion, canHatch, level, stage, mood, overdueRequired } = useCompanion();
   const coins = useCoins();
+  const today = useToday();
 
   if (!companion) {
     return (
@@ -29,25 +26,24 @@ export function CompanionCard() {
         </Bouncing>
         {canHatch ? (
           <Button
-            label="Your egg is hatching! 🐣"
+            label={screens.eggHatching}
             variant="gold"
             onPress={() => router.push('/hatch')}
           />
         ) : (
           <View style={styles.bubble}>
-            <Text style={styles.message}>Finish your first task to hatch this egg.</Text>
+            <Text style={styles.message}>{screens.eggHint}</Text>
           </View>
         )}
       </View>
     );
   }
 
-  const moodMessages: Record<Mood, string> = {
-    thriving: `${companion.name} is thriving!`,
-    happy: `${companion.name} is happy you're getting things done.`,
-    waiting: `${companion.name} is waiting to see what you do today.`,
-    mopey: `${companion.name} is mopey about ${overdueRequired} overdue chore${overdueRequired === 1 ? '' : 's'}.`,
-  };
+  const message = say(companionSays[mood], today, {
+    name: companion.name,
+    count: overdueRequired,
+    chores: overdueRequired === 1 ? 'chore' : 'chores',
+  });
 
   return (
     <Link href="/home" asChild>
@@ -57,7 +53,7 @@ export function CompanionCard() {
             <Text style={styles.creature}>{SPECIES[companion.species].stages[stage.index]}</Text>
           </Bouncing>
           <View style={styles.moodBadge}>
-            <Text style={styles.moodEmoji}>{MOOD_EMOJI[mood]}</Text>
+            <Text style={styles.moodEmoji}>{moodEmoji[mood]}</Text>
           </View>
         </View>
 
@@ -74,9 +70,7 @@ export function CompanionCard() {
         </View>
 
         <View style={styles.bubble}>
-          <Text style={[styles.message, mood === 'mopey' && styles.mopey]}>
-            {moodMessages[mood]}
-          </Text>
+          <Text style={[styles.message, mood === 'mopey' && styles.mopey]}>{message}</Text>
         </View>
 
         <View style={styles.footer}>

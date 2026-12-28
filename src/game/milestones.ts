@@ -1,4 +1,13 @@
 import { DAILY_GOAL_POINTS } from '@/config/balance';
+import { levelTitle, say } from '@/copy/say';
+import {
+  dailyGoalToasts,
+  grewToasts,
+  levelUpToasts,
+  streakToasts,
+  trophyToasts,
+  weeklyTargetToasts,
+} from '@/copy/voice';
 
 import { TROPHIES } from './catalog';
 import { stageFor } from './companion';
@@ -32,33 +41,44 @@ export function milestonesBetween(
   companionName: string | undefined,
 ): Milestone[] {
   const milestones: Milestone[] = [];
+  // Each new XP total picks fresh lines, so the same celebration reads differently next time.
+  const seed = String(after.xp);
 
   if (after.xp > before.xp) {
     milestones.push({ kind: 'xp', message: `+${after.xp - before.xp} XP` });
   }
   if (after.doneToday && !before.doneToday && after.streak > 0) {
-    milestones.push({ kind: 'streak', message: `🔥 ${after.streak}-day streak!` });
+    milestones.push({
+      kind: 'streak',
+      message: say(streakToasts, seed, { days: after.streak }),
+    });
   }
   if (after.targetsHit > before.targetsHit) {
-    milestones.push({ kind: 'target', message: 'Weekly target hit! 🎯 Bonus points' });
+    milestones.push({ kind: 'target', message: say(weeklyTargetToasts, seed) });
   }
   for (const trophy of TROPHIES) {
     const days = trophy.trophyStreak ?? 0;
     if (before.longestStreak < days && after.longestStreak >= days) {
       milestones.push({
         kind: 'trophy',
-        message: `${trophy.emoji} Trophy earned: ${trophy.name}!`,
+        message: say(trophyToasts, seed, { emoji: trophy.emoji, trophy: trophy.name }),
       });
     }
   }
   if (after.todayPoints >= DAILY_GOAL_POINTS && before.todayPoints < DAILY_GOAL_POINTS) {
-    milestones.push({ kind: 'goal', message: 'Daily goal hit! 🎁 Your gift is ready' });
+    milestones.push({ kind: 'goal', message: say(dailyGoalToasts, seed) });
   }
   if (after.level > before.level) {
-    milestones.push({ kind: 'level', message: `Level ${after.level}! 🎉` });
+    milestones.push({
+      kind: 'level',
+      message: say(levelUpToasts, seed, { level: after.level, title: levelTitle(after.level) }),
+    });
     const stage = stageFor(after.level);
     if (companionName && stage.index > stageFor(before.level).index) {
-      milestones.push({ kind: 'grew', message: `${companionName} grew into a ${stage.name}!` });
+      milestones.push({
+        kind: 'grew',
+        message: say(grewToasts, seed, { name: companionName, stage: stage.name }),
+      });
     }
   }
   return milestones;

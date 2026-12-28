@@ -14,6 +14,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { pick } from '@/copy/say';
+import { screens } from '@/copy/voice';
 import { Button } from '@/components/button';
 import { colors, gradients, radius, spacing, type, rarityColors } from '@/components/theme';
 import { receiveGift } from '@/db/inventory';
@@ -84,10 +86,10 @@ export default function GiftScreen() {
       </View>
       {available ? (
         <>
-          <Text style={styles.title}>A gift for you!</Text>
-          <Text style={styles.hint}>You hit your daily goal. Something special is inside.</Text>
+          <Text style={styles.title}>{pick(screens.giftTitle, today)}</Text>
+          <Text style={styles.hint}>{pick(screens.giftHint, today)}</Text>
           <Button
-            label={opening ? 'Opening…' : 'Open your daily gift'}
+            label={opening ? 'Opening…' : screens.giftButton}
             variant="gold"
             onPress={startOpening}
             disabled={opening}
@@ -96,8 +98,8 @@ export default function GiftScreen() {
         </>
       ) : (
         <>
-          <Text style={styles.title}>Still wrapped</Text>
-          <Text style={styles.hint}>Hit your daily goal to earn today&apos;s gift.</Text>
+          <Text style={styles.title}>{screens.giftLockedTitle}</Text>
+          <Text style={styles.hint}>{screens.giftLockedHint}</Text>
         </>
       )}
     </View>
@@ -155,7 +157,7 @@ function GiftReveal({ gift }: { gift: CatalogItem }) {
       </Animated.Text>
 
       <Animated.View entering={FadeInUp.delay(750).springify()} style={styles.button}>
-        <Button label="Nice!" onPress={() => router.back()} />
+        <Button label={pick(screens.giftDone, gift.id)} onPress={() => router.back()} />
       </Animated.View>
     </View>
   );

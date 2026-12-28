@@ -1,10 +1,12 @@
+import { stageNames } from '@/copy/voice';
+
 import { moodFor, stageFor } from './companion';
 
 test('stageFor grows at levels 4, 7 and 10', () => {
-  expect(stageFor(1)).toEqual({ index: 0, name: 'Baby', nextStageLevel: 4 });
-  expect(stageFor(4).name).toBe('Kid');
-  expect(stageFor(9).name).toBe('Teen');
-  expect(stageFor(15)).toEqual({ index: 3, name: 'Adult', nextStageLevel: undefined });
+  expect(stageFor(1)).toEqual({ index: 0, name: stageNames[0], nextStageLevel: 4 });
+  expect(stageFor(4).index).toBe(1);
+  expect(stageFor(9).index).toBe(2);
+  expect(stageFor(15)).toEqual({ index: 3, name: stageNames[3], nextStageLevel: undefined });
 });
 
 describe('moodFor', () => {

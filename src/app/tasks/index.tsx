@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { screens } from '@/copy/voice';
 import { EmptyState } from '@/components/empty-state';
 import { PressableScale } from '@/components/pressable-scale';
 import { SectionHeader } from '@/components/section-header';
@@ -27,11 +28,7 @@ export default function AllTasksScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       {tasks.length === 0 && (
-        <EmptyState
-          emoji="📝"
-          title="No tasks yet"
-          message="Add a task or pick one from the templates to get started."
-        />
+        <EmptyState emoji="📝" title={screens.noTasksTitle} message={screens.noTasksMessage} />
       )}
       {categories.map((category, index) => {
         const categoryTasks = tasks.filter((task) => task.categoryId === category.id);

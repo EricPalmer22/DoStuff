@@ -11,6 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { screens } from '@/copy/voice';
 import { Button } from '@/components/button';
 import { PressableScale } from '@/components/pressable-scale';
 import { colors, fonts, gradients, radius, shadows, spacing, type } from '@/components/theme';
@@ -41,8 +42,8 @@ export default function HatchScreen() {
     >
       <View style={styles.hero}>
         <WobblingEgg />
-        <Text style={styles.heading}>Who is inside?</Text>
-        <Text style={styles.subheading}>Pick a friend to grow alongside you.</Text>
+        <Text style={styles.heading}>{screens.hatchTitle}</Text>
+        <Text style={styles.subheading}>{screens.hatchSubtitle}</Text>
       </View>
 
       <View style={styles.speciesRow}>
@@ -68,7 +69,7 @@ export default function HatchScreen() {
         />
       </View>
 
-      <Button label="Hatch! ✨" onPress={hatch} disabled={!isValid} />
+      <Button label={screens.hatchButton} onPress={hatch} disabled={!isValid} />
     </ScrollView>
   );
 }

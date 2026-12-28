@@ -1,4 +1,19 @@
+import { fill, levelTitle } from '@/copy/say';
+import {
+  dailyGoalToasts,
+  grewToasts,
+  levelUpToasts,
+  stageNames,
+  streakToasts,
+  trophyToasts,
+  weeklyTargetToasts,
+} from '@/copy/voice';
+
 import { milestonesBetween, vibrationFor, type ProgressSnapshot } from './milestones';
+
+/** Every way a voice line can come out with these values. */
+const anyOf = (lines: string[], values: Record<string, string | number> = {}) =>
+  lines.map((line) => fill(line, values));
 
 const START: ProgressSnapshot = {
   xp: 80,
@@ -18,22 +33,24 @@ describe('milestonesBetween', () => {
   test('a completion that keeps the streak, hits the goal and levels up', () => {
     const after = { ...START, xp: 120, level: 2, todayPoints: 80, streak: 3, doneToday: true };
 
-    expect(milestonesBetween(START, after, 'Pip').map((m) => m.message)).toEqual([
-      '+40 XP',
-      '🔥 3-day streak!',
-      'Daily goal hit! 🎁 Your gift is ready',
-      'Level 2! 🎉',
-    ]);
+    const milestones = milestonesBetween(START, after, 'Pip');
+
+    expect(milestones.map((m) => m.kind)).toEqual(['xp', 'streak', 'goal', 'level']);
+    expect(milestones[0].message).toBe('+40 XP');
+    expect(anyOf(streakToasts, { days: 3 })).toContain(milestones[1].message);
+    expect(anyOf(dailyGoalToasts)).toContain(milestones[2].message);
+    expect(anyOf(levelUpToasts, { level: 2, title: levelTitle(2) })).toContain(
+      milestones[3].message,
+    );
   });
 
   test('the companion growing a stage is celebrated too', () => {
     const before = { ...START, xp: 590, level: 3 };
     const after = { ...START, xp: 610, level: 4 };
 
-    expect(milestonesBetween(before, after, 'Pip')).toContainEqual({
-      kind: 'grew',
-      message: 'Pip grew into a Kid!',
-    });
+    const grew = milestonesBetween(before, after, 'Pip').find((m) => m.kind === 'grew');
+
+    expect(anyOf(grewToasts, { name: 'Pip', stage: stageNames[1] })).toContain(grew?.message);
   });
 
   test('losses, like a new day starting, are not celebrated', () => {
@@ -47,8 +64,12 @@ describe('milestonesBetween', () => {
     const after = { ...before, streak: 30, longestStreak: 30, doneToday: true, targetsHit: 1 };
     const messages = milestonesBetween(before, after, 'Pip').map((m) => m.message);
 
-    expect(messages).toContain('Weekly target hit! 🎯 Bonus points');
-    expect(messages).toContain('🥉 Trophy earned: 30-day medal!');
+    expect(messages.some((m) => anyOf(weeklyTargetToasts).includes(m))).toBe(true);
+    expect(
+      messages.some((m) =>
+        anyOf(trophyToasts, { emoji: '🥉', trophy: 'Freakishly Consistent' }).includes(m),
+      ),
+    ).toBe(true);
   });
 });
 

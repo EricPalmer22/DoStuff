@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
 
+import { effortNames } from '@/copy/voice';
 import { EFFORT_POINTS } from '@/config/balance';
 
 import type { Category, NewTask, Task } from '@/db/schema';
@@ -157,7 +158,7 @@ export function TaskForm({ task, categories, today, onSubmit }: TaskFormProps) {
               {EFFORTS.map((option) => (
                 <ColorChip
                   key={option}
-                  label={`${option[0].toUpperCase()}${option.slice(1)} +${EFFORT_POINTS[option]}`}
+                  label={`${effortNames[option]} +${EFFORT_POINTS[option]}`}
                   color={effortColors[option]}
                   selected={option === effort}
                   onPress={() => setEffort(option)}

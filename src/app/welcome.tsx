@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { screens } from '@/copy/voice';
 import { Bouncing } from '@/components/bouncing';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -59,8 +60,8 @@ export default function WelcomeScreen() {
         <Bouncing active style={styles.heroBadge}>
           <Text style={styles.heroEmoji}>🥚</Text>
         </Bouncing>
-        <Text style={styles.heading}>Welcome to DoStuff</Text>
-        <Text style={styles.subheading}>Get things done, grow a little friend along the way.</Text>
+        <Text style={styles.heading}>{screens.welcomeTitle}</Text>
+        <Text style={styles.subheading}>{screens.welcomeSubtitle}</Text>
       </Animated.View>
 
       {HOW_IT_WORKS.map(([icon, tint, text], index) => (

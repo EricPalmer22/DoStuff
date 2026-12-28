@@ -10,6 +10,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { pick } from '@/copy/say';
+import { screens } from '@/copy/voice';
 import { DAILY_GOAL_POINTS } from '@/config/balance';
 import { useGiftAvailable } from '@/hooks/use-collection';
 import { useProgress } from '@/hooks/use-progress';
@@ -43,7 +45,7 @@ export function ProgressHeader() {
         )}
       </View>
       {!streak.doneToday && streak.current > 0 && (
-        <Text style={styles.hint}>Finish any task today to keep it going.</Text>
+        <Text style={styles.hint}>{pick(screens.streakHint, String(streak.current))}</Text>
       )}
 
       <Meter
@@ -58,7 +60,7 @@ export function ProgressHeader() {
             <Wiggle>
               <Text style={styles.giftEmoji}>🎁</Text>
             </Wiggle>
-            <Text style={styles.giftLabel}>Open your daily gift</Text>
+            <Text style={styles.giftLabel}>{screens.giftButton}</Text>
           </PressableScale>
         </Link>
       )}

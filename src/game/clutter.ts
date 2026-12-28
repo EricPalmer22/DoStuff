@@ -1,4 +1,4 @@
-const CLUTTER_EMOJI = ['🧦', '📦', '🍽️', '👕', '🗑️', '📰'];
+const CLUTTER_EMOJI = ['🧦', '📦', '🍽️', '👕', '🗑️', '📰', '🥡', '🍾', '🪰', '🧻'];
 
 export interface Clutter {
   taskId: number;

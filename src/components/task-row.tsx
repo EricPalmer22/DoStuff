@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 
+import { effortNames, screens } from '@/copy/voice';
 import type { Category, Task } from '@/db/schema';
 import { completeTask, skipTask, snoozeTask } from '@/db/tasks';
 import { addDays } from '@/domain/day';
@@ -83,13 +84,15 @@ export function TaskRow({ task, category, today, timesDoneThisWeek }: TaskRowPro
           </Text>
         </Pressable>
         <View style={[styles.effort, { backgroundColor: `${effortColor}22` }]}>
-          <Text style={[styles.effortLabel, { color: effortColor }]}>{task.effort}</Text>
+          <Text style={[styles.effortLabel, { color: effortColor }]}>
+            {effortNames[task.effort]}
+          </Text>
         </View>
       </View>
 
       {expanded && (
         <Animated.View entering={FadeIn.duration(200)} style={styles.actions}>
-          <RowAction label="Skip" onPress={() => skipTask(task, today)} />
+          <RowAction label={screens.skipButton} onPress={() => skipTask(task, today)} />
           {isDue && (
             <RowAction label="Tomorrow" onPress={() => snoozeTask(task.id, addDays(today, 1))} />
           )}

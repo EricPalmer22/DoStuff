@@ -9,22 +9,17 @@ import { PressableScale } from '@/components/pressable-scale';
 import { Room } from '@/components/room';
 import { SectionHeader } from '@/components/section-header';
 import { colors, fonts, radius, shadows, spacing, type } from '@/components/theme';
+import { pick } from '@/copy/say';
+import { moodTags, screens } from '@/copy/voice';
 import { placeItem } from '@/db/inventory';
 import { catalogItem, expiresOn } from '@/game/catalog';
-import { SPECIES, type Mood } from '@/game/companion';
+import { SPECIES } from '@/game/companion';
 import { daysBetween } from '@/domain/day';
 import type { DayKey } from '@/domain/types';
 import { useCompanion } from '@/hooks/use-companion';
 import { useHomeItems } from '@/hooks/use-inventory';
 import { useRoomLook } from '@/hooks/use-settings';
 import { useToday } from '@/hooks/use-today';
-
-const MOOD_LABELS: Record<Mood, string> = {
-  thriving: '🤩 Thriving',
-  happy: '😊 Happy',
-  waiting: '🙂 Waiting',
-  mopey: '😔 Mopey',
-};
 
 export default function HomeScreen() {
   const today = useToday();
@@ -35,7 +30,9 @@ export default function HomeScreen() {
   const storedItems = items.filter((item) => item.x === null);
 
   if (!companion) {
-    return <EmptyState emoji="🥚" title="No one home yet" message="Hatch your companion first." />;
+    return (
+      <EmptyState emoji="🥚" title={screens.homeEmptyTitle} message={screens.homeEmptyMessage} />
+    );
   }
 
   return (
@@ -59,7 +56,7 @@ export default function HomeScreen() {
       <View style={styles.statusRow}>
         <View style={styles.chips}>
           <Text style={styles.chip}>{stage.name}</Text>
-          <Text style={styles.chip}>{MOOD_LABELS[mood]}</Text>
+          <Text style={styles.chip}>{pick(moodTags[mood], today)}</Text>
         </View>
         <CoinPill />
       </View>
@@ -85,7 +82,7 @@ export default function HomeScreen() {
           right={<Text style={styles.count}>{storedItems.length}</Text>}
         />
         {storedItems.length === 0 ? (
-          <Text style={styles.trayEmpty}>Nothing in storage. Visit the shop to buy decor.</Text>
+          <Text style={styles.trayEmpty}>{screens.homeEmptyStorage}</Text>
         ) : (
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View style={styles.storedItems}>

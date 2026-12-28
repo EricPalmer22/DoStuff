@@ -1,3 +1,13 @@
+import { say } from '@/copy/say';
+import {
+  choreBodies,
+  choreTitles,
+  eveningBodies,
+  morningTitles,
+  nothingDoneTitles,
+  streakAtRiskTitles,
+} from '@/copy/voice';
+
 import { addDays, parseDayKey } from './day';
 import { describeRecurrence } from './describe';
 import type { DayKey, IntervalUnit, Recurrence } from './types';
@@ -48,7 +58,10 @@ export function planReminders(input: ReminderInput): PlannedReminder[] {
     if (settings.morningReminder && morning > now.getTime() && due.length > 0) {
       reminders.push({
         time: morning,
-        title: `${due.length} task${due.length === 1 ? '' : 's'} on today's plan`,
+        title: say(morningTitles, day, {
+          count: due.length,
+          tasks: due.length === 1 ? 'task' : 'tasks',
+        }),
         body: listTitles(due.map((task) => task.title)),
       });
     }
@@ -58,8 +71,10 @@ export function planReminders(input: ReminderInput): PlannedReminder[] {
         if (task.nextDueDay !== day || !isLongInterval(task.recurrence)) continue;
         reminders.push({
           time: morning,
-          title: `🧰 ${task.title} is due today`,
-          body: `${describeRecurrence(task.recurrence)}, so it's easy to forget. Knock it out today!`,
+          title: say(choreTitles, `${day}:${task.title}`, { task: task.title }),
+          body: say(choreBodies, `${day}:${task.title}`, {
+            schedule: describeRecurrence(task.recurrence),
+          }),
         });
       }
     }
@@ -71,9 +86,9 @@ export function planReminders(input: ReminderInput): PlannedReminder[] {
         time: evening,
         title:
           offset === 0 && streak > 0
-            ? `Your ${streak}-day streak is at risk 🔥`
-            : 'Nothing done yet today',
-        body: `${companionName ?? 'Your egg'} is waiting. One task keeps the streak alive.`,
+            ? say(streakAtRiskTitles, day, { days: streak })
+            : say(nothingDoneTitles, day),
+        body: say(eveningBodies, day, { name: companionName ?? 'Your egg' }),
       });
     }
   }

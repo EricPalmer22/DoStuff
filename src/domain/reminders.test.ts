@@ -1,7 +1,21 @@
+import { fill } from '@/copy/say';
+import {
+  choreBodies,
+  choreTitles,
+  eveningBodies,
+  morningTitles,
+  nothingDoneTitles,
+  streakAtRiskTitles,
+} from '@/copy/voice';
+
 import { planReminders, type ReminderSettings } from './reminders';
 import type { Recurrence } from './types';
 
 const ONCE: Recurrence = { type: 'once' };
+
+/** Every way a voice line can come out with these values. */
+const anyOf = (lines: string[], values: Record<string, string | number> = {}) =>
+  lines.map((line) => fill(line, values));
 
 const TODAY = '2026-12-28';
 const BOTH_ON: ReminderSettings = {
@@ -36,7 +50,7 @@ test('morning reminders list what is due, including overdue tasks', () => {
   const morning = reminders[0];
 
   expect(new Date(morning.time)).toEqual(new Date(2026, 11, 28, 8, 0));
-  expect(morning.title).toBe("2 tasks on today's plan");
+  expect(anyOf(morningTitles, { count: 2, tasks: 'tasks' })).toContain(morning.title);
   expect(morning.body).toBe('Trash, Dishes');
 });
 
@@ -60,9 +74,9 @@ test("evening reminders warn about today's streak and plan the next week", () =>
   const evenings = plan({ settings: { ...BOTH_ON, morningReminder: false } });
 
   expect(evenings).toHaveLength(7);
-  expect(evenings[0].title).toBe('Your 3-day streak is at risk 🔥');
-  expect(evenings[0].body).toBe('Pip is waiting. One task keeps the streak alive.');
-  expect(evenings[1].title).toBe('Nothing done yet today');
+  expect(anyOf(streakAtRiskTitles, { days: 3 })).toContain(evenings[0].title);
+  expect(anyOf(eveningBodies, { name: 'Pip' })).toContain(evenings[0].body);
+  expect(anyOf(nothingDoneTitles)).toContain(evenings[1].title);
 });
 
 test("no evening reminder today once something is done, or after today's time has passed", () => {
@@ -86,12 +100,11 @@ test('chore reminders call out long-interval chores on the day they come due', (
     ],
   });
 
-  expect(reminders.map((reminder) => reminder.title)).toEqual([
-    '🧰 Bedding is due today',
-    '🧰 Water filter is due today',
-  ]);
+  expect(reminders).toHaveLength(2);
+  expect(anyOf(choreTitles, { task: 'Bedding' })).toContain(reminders[0].title);
+  expect(anyOf(choreTitles, { task: 'Water filter' })).toContain(reminders[1].title);
   expect(new Date(reminders[1].time)).toEqual(new Date(2026, 11, 30, 8, 0));
-  expect(reminders[1].body).toBe(
-    "Every 3 months after done, so it's easy to forget. Knock it out today!",
+  expect(anyOf(choreBodies, { schedule: 'Every 3 months after done' })).toContain(
+    reminders[1].body,
   );
 });

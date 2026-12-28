@@ -1,14 +1,23 @@
+import { fill } from '@/copy/say';
+import { feedTask, feedTaskTitled, feedTrophy } from '@/copy/voice';
+
 import { describeActivity, pointsToday } from './describe';
+
+/** Every way a voice line can come out with these values. */
+const anyOf = (lines: string[], values: Record<string, string | number>) =>
+  lines.map((line) => fill(line, values));
 
 test('activity reads naturally, hiding titles that were not shared', () => {
   const task = { clientId: 'task:1', kind: 'task' as const, day: '2026-12-28' };
 
-  expect(describeActivity({ ...task, category: 'Household' })).toBe('finished a Household task');
-  expect(describeActivity({ ...task, category: 'Household', title: 'Dishes' })).toBe(
-    'finished “Dishes”',
+  expect(anyOf(feedTask, { category: 'Household' })).toContain(
+    describeActivity({ ...task, category: 'Household' }),
   );
-  expect(describeActivity({ ...task, kind: 'trophy', itemId: 'medal30' })).toBe(
-    'earned the 30-day medal 🥉',
+  expect(anyOf(feedTaskTitled, { title: 'Dishes' })).toContain(
+    describeActivity({ ...task, category: 'Household', title: 'Dishes' }),
+  );
+  expect(anyOf(feedTrophy, { trophy: 'Freakishly Consistent', emoji: '🥉' })).toContain(
+    describeActivity({ ...task, kind: 'trophy', itemId: 'medal30' }),
   );
 });
 

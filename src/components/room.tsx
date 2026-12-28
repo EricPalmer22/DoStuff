@@ -3,6 +3,8 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { PlacedItem, RoomLook } from '@shared/social';
 
+import { fill } from '@/copy/say';
+import { screens } from '@/copy/voice';
 import type { InventoryItem, Task } from '@/db/schema';
 import { placeItem, putAwayItem } from '@/db/inventory';
 import { completeTask } from '@/db/tasks';
@@ -29,9 +31,9 @@ export function Room({ creature, happy, placedItems, overdueChores, today, look 
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   function confirmChore(task: Task) {
-    Alert.alert('Overdue chore', `Did you finish "${task.title}"?`, [
-      { text: 'Not yet', style: 'cancel' },
-      { text: 'Done!', onPress: () => completeTask(task, today) },
+    Alert.alert(screens.overdueChoreTitle, fill(screens.overdueChorePrompt, { task: task.title }), [
+      { text: screens.overdueChoreNo, style: 'cancel' },
+      { text: screens.overdueChoreYes, onPress: () => completeTask(task, today) },
     ]);
   }
 

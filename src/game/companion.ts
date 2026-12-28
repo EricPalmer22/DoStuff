@@ -1,4 +1,5 @@
 import { DAILY_GOAL_POINTS } from '@/config/balance';
+import { stageNames } from '@/copy/voice';
 
 export type SpeciesId = 'bird' | 'dragon' | 'plant';
 
@@ -16,12 +17,11 @@ export const SPECIES: Record<SpeciesId, Species> = {
   plant: { name: 'Plant', stages: ['🌱', '🌿', '🪴', '🌳'] },
 };
 
-const STAGE_NAMES = ['Baby', 'Kid', 'Teen', 'Adult'];
 const STAGE_START_LEVELS = [1, 4, 7, 10];
 
 export function stageFor(level: number) {
   const index = STAGE_START_LEVELS.findLastIndex((startLevel) => level >= startLevel);
-  return { index, name: STAGE_NAMES[index], nextStageLevel: STAGE_START_LEVELS[index + 1] };
+  return { index, name: stageNames[index], nextStageLevel: STAGE_START_LEVELS[index + 1] };
 }
 
 interface DayStatus {

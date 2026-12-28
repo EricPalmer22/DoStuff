@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { screens } from '@/copy/voice';
 import { Card } from '@/components/card';
 import { SectionHeader } from '@/components/section-header';
 import {
@@ -85,9 +86,7 @@ export default function StatsScreen() {
       <Animated.View entering={FadeInDown.delay(200).springify()} style={styles.section}>
         <SectionHeader title="By category" />
         <Card>
-          {completedByCategory.size === 0 && (
-            <Text style={styles.empty}>Nothing done yet. Your first task will show up here!</Text>
-          )}
+          {completedByCategory.size === 0 && <Text style={styles.empty}>{screens.statsEmpty}</Text>}
           {[...completedByCategory].map(([category, completed]) => (
             <View key={category} style={styles.categoryRow}>
               <Text style={styles.categoryName} numberOfLines={1}>

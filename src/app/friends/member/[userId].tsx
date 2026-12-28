@@ -1,6 +1,9 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import type { Mood } from '@/game/companion';
+import { fill, pick } from '@/copy/say';
+import { moodTags, screens } from '@/copy/voice';
 import { EmptyState } from '@/components/empty-state';
 import { ProgressBar } from '@/components/progress-bar';
 import { RoomView } from '@/components/room';
@@ -63,7 +66,13 @@ export default function FriendHomeScreen() {
           </View>
           {snapshot.companion && (
             <Text style={styles.caption}>
-              {snapshot.companion.name} is feeling {snapshot.companion.mood}.
+              {fill(screens.friendMood, {
+                name: snapshot.companion.name,
+                mood: pick(
+                  moodTags[snapshot.companion.mood as Mood] ?? [snapshot.companion.mood],
+                  snapshot.day,
+                ),
+              })}
             </Text>
           )}
         </>

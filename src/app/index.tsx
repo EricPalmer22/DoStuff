@@ -3,6 +3,8 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { pick } from '@/copy/say';
+import { screens } from '@/copy/voice';
 import { CompanionCard } from '@/components/companion-card';
 import { DoneRow } from '@/components/done-row';
 import { EmptyState } from '@/components/empty-state';
@@ -98,8 +100,8 @@ export default function TodayScreen() {
         {nothingDue && (
           <EmptyState
             emoji="🌤️"
-            title="All clear for today!"
-            message="Nothing is due. Enjoy the breather, or get ahead on something below."
+            title={pick(screens.todayAllClearTitle, today)}
+            message={pick(screens.todayAllClearMessage, today)}
           />
         )}
         {renderSection('⏰ Overdue', colors.overdue, groups.overdue)}
