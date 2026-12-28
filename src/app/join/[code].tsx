@@ -8,7 +8,7 @@ import { spacing } from '@/components/theme';
 import { useAccount } from '@/hooks/use-account';
 import { api } from '@/services/api';
 
-/** Opened from an invite link: dostuff://join/<code>. */
+/** Opened from an invite link: https://dostuff.kandimaker.com/join/<code> or dostuff://join/<code>. */
 export default function JoinScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const { account, loaded } = useAccount();

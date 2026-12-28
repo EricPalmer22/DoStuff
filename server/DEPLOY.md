@@ -99,6 +99,10 @@ npm run deploy
 
 App changes don't go through this. They ship with `eas update` (see the main README).
 
+## Invite links
+
+The server also serves `https://dostuff.kandimaker.com/join/CODE` and `/.well-known/assetlinks.json`, so that Android opens invite links in the app. If they're not installed it shows a page with the code instead. `assetlinks.json` lists the SHA-256 of the app's signing certificate (`src/routes/links.ts`). If that certificate ever changes, update the value there, then deploy. To check that Android verified the link on a phone, run `adb shell pm get-app-links com.dostuff.app`.
+
 ## When something goes wrong (server)
 
 ```bash

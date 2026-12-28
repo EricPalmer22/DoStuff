@@ -9,6 +9,7 @@ import { PressableScale } from '@/components/pressable-scale';
 import { ProgressBar } from '@/components/progress-bar';
 import { SectionHeader } from '@/components/section-header';
 import { colors, fonts, gradients, radius, shadows, spacing, type } from '@/components/theme';
+import { API_URL } from '@/config/social';
 import { useAccount } from '@/hooks/use-account';
 import { useRemote } from '@/hooks/use-remote';
 import { useToday } from '@/hooks/use-today';
@@ -40,7 +41,7 @@ export default function GroupScreen() {
     if (!detail) return;
     const { name, inviteCode } = detail.group;
     Share.share({
-      message: `Join my DoStuff group "${name}"! Open dostuff://join/${inviteCode} or enter the code ${inviteCode} on the Friends screen.`,
+      message: `Join my DoStuff group "${name}"! ${API_URL}/join/${inviteCode}`,
     });
   }
 

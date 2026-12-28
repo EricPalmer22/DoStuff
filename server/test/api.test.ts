@@ -262,3 +262,15 @@ test('unknown routes and bad JSON return an ApiError', async () => {
   assert.equal(badJson.status, 400);
   assert.equal(typeof (await badJson.json()).error, 'string');
 });
+
+test('invite links: asset links for Android and a fallback page', async () => {
+  const assetLinks = await (await fetch(`${baseUrl}/.well-known/assetlinks.json`)).json();
+  assert.equal(assetLinks[0].target.package_name, 'com.dostuff.app');
+  assert.equal(assetLinks[0].target.sha256_cert_fingerprints[0].length, 95);
+
+  const page = await fetch(`${baseUrl}/join/ab<c12x9`);
+  assert.match(page.headers.get('content-type') ?? '', /text\/html/);
+  const html = await page.text();
+  assert.match(html, /dostuff:\/\/join\/ABC12X/);
+  assert.doesNotMatch(html, /<c/);
+});
