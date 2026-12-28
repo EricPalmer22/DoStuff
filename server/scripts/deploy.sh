@@ -3,7 +3,6 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-. scripts/deploy.env
 
 if [ "$(git branch --show-current)" != main ]; then
   echo "Deploys go from main. Switch to it first." >&2
@@ -20,4 +19,5 @@ npm test
 npm run typecheck
 git push origin main
 
-ssh -i "$DEPLOY_KEY" "$DEPLOY_USER@$DEPLOY_HOST" ./DoStuff/server/scripts/server-update.sh
+# "setback" is the Lightsail server's alias in ~/.ssh/config.
+ssh setback ./DoStuff/server/scripts/server-update.sh

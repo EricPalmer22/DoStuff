@@ -10,7 +10,8 @@ It gets its own subdomain because DiaCalc already answers on the bare IP, and be
 needs HTTPS: release builds of Android apps refuse plain HTTP.
 
 `npm run deploy` (from `server/`) runs the tests and typecheck, pushes `main` to GitHub, then has the
-server pull, install and restart. The server only gets what is committed.
+server pull, install and restart. The server only gets what is committed. It connects with the
+`setback` alias from `~/.ssh/config`.
 
 ## One-time setup
 
@@ -33,7 +34,7 @@ Check it with `dig +short dostuff.kandimaker.com`.
 ### 3. Start the API (server)
 
 ```bash
-ssh -i ~/.ssh/setback.pem ubuntu@54.204.1.248
+ssh setback
 ```
 
 Check the server first:
@@ -87,11 +88,6 @@ If that doesn't print `enabled`, run `pm2 startup systemd`, run the `sudo` comma
 
 To restore: `pm2 stop dostuff-api`, copy a backup over `data/dostuff.db` (and delete any
 `data/dostuff.db-wal` and `-shm` files), then `pm2 start dostuff-api`.
-
-### 7. Set up deploys (laptop)
-
-`scripts/deploy.env` holds the server address and key path, and is not committed. Copy
-`scripts/deploy.env.example` to `scripts/deploy.env` and fill it in.
 
 ## Every deploy after that
 
